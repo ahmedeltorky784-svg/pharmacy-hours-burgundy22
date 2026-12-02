@@ -803,6 +803,17 @@
   const ADMIN_PASS = "eltorky";
   const DR_MOHAMED_WA = "201066044117";
   const COMPLAINT_WA = "201033520518";
+  
+  function playThankYouAudio() {
+    try {
+      const el = document.getElementById("loginThankYouAudio");
+      if (!el) return;
+      el.currentTime = 0;
+      const p = el.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch (e) {}
+  }
+
   const WRONG_PASS_MSG = "اكتب صح بسرعة ورانا شغل مش فاضيين";
 
   function playFallbackTone() {
@@ -824,7 +835,7 @@
     } catch (e) {}
   }
 
-  function speakThankYou() {
+  function playThankYouAudio_disabled() {
     playFallbackTone();
     try {
       if ("speechSynthesis" in window) {
@@ -1037,7 +1048,7 @@
         passInput.type = "password";
         togglePassBtn.textContent = "إظهار";
         lockErr.textContent = "";
-        speakThankYou();
+        playThankYouAudio();
         applyLockState();
         updateHeaderBadge();
         renderTable();
@@ -1069,7 +1080,7 @@
         employeeNameInput.value = chosen.name;
         localStorage.setItem(empKey(), chosen.name);
       }
-      speakThankYou();
+      playThankYouAudio();
       applyLockState();
       updateHeaderBadge();
       renderTable();
@@ -1607,5 +1618,6 @@
 
   renderTable();
 </script>
+  <audio id="loginThankYouAudio" src="./thank_you_media" preload="auto" playsinline></audio>
 </body>
 </html>
