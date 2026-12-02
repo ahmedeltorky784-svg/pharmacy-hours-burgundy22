@@ -812,7 +812,7 @@
     };
     const safetyTimer = setTimeout(done, 2500);
     try {
-      const el = document.getElementById("loginThankYouAudio");
+      const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
       if (!el) {
         clearTimeout(safetyTimer);
         done();
@@ -1642,6 +1642,6 @@
 
   renderTable();
 </script>
-  <audio id="loginThankYouAudio" src="./thank_you_media" preload="auto" playsinline></audio>
+  <video id="loginThankYouVideo" src="./thank_you_media" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></video>
 </body>
 </html>
