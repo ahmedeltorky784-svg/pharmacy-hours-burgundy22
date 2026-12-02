@@ -803,15 +803,39 @@
   const ADMIN_PASS = "eltorky";
   const DR_MOHAMED_WA = "201066044117";
   const COMPLAINT_WA = "201033520518";
-  
-  function playThankYouAudio() {
+  function playThankYouAudio(onDone) {
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof onDone === "function") onDone();
+    };
+    const safetyTimer = setTimeout(done, 2500);
     try {
       const el = document.getElementById("loginThankYouAudio");
-      if (!el) return;
+      if (!el) {
+        clearTimeout(safetyTimer);
+        done();
+        return;
+      }
+      el.muted = false;
+      el.volume = 1.0;
       el.currentTime = 0;
+      el.onended = () => {
+        clearTimeout(safetyTimer);
+        done();
+      };
       const p = el.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
-    } catch (e) {}
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          clearTimeout(safetyTimer);
+          done();
+        });
+      }
+    } catch (e) {
+      clearTimeout(safetyTimer);
+      done();
+    }
   }
 
   const WRONG_PASS_MSG = "اكتب صح بسرعة ورانا شغل مش فاضيين";
