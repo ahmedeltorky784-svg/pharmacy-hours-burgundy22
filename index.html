@@ -1658,232 +1658,329 @@
   </a>
 </div>
 
-<!-- FULL PHARMACY HOURS ADMIN PANEL -->
-<div id="greenToastSuccess" style="display:none;position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:999999;background:#16a34a;color:#ffffff;padding:12px 24px;border-radius:12px;font-weight:bold;box-shadow:0 10px 25px rgba(0,0,0,0.35);font-family:sans-serif;">
-  تم التسجيل بنجاح
-</div>
+<!-- PHARMACY HOURS BURGUNDY ADMIN UI -->
+<style>
+  #phToastBanner {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999999;
+    background: #16a34a;
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-family: sans-serif;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+  .ph-admin-shell {
+    max-width: 540px;
+    margin: 18px auto;
+    padding: 18px;
+    border-radius: 22px;
+    background: #fdf7f8;
+    color: #3b0d18;
+    font-family: sans-serif;
+    direction: rtl;
+    box-shadow: 0 12px 30px rgba(45, 5, 15, 0.25);
+  }
+  .ph-admin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .ph-admin-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #5a1223;
+  }
+  .ph-btn-close {
+    background: #8e1b2d;
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-card-box {
+    background: #faecef;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .ph-card-heading {
+    font-size: 16px;
+    font-weight: 800;
+    color: #4b0e1d;
+    margin-bottom: 12px;
+  }
+  .ph-btn-maroon {
+    background: #8e1b2d;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-btn-green {
+    background: #198754;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ph-pill-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #ead4da;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: #2b0a12;
+  }
+  .ph-staff-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 90px 76px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ph-field-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #4b0e1d;
+    margin: 10px 0 6px;
+  }
+  .ph-save-all-btn {
+    width: 100%;
+    margin-top: 14px;
+    background: #5a1223;
+    color: #fff;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+
+<div id="phToastBanner">تم التسجيل بنجاح</div>
 
 <div style="text-align:center;margin:14px auto;">
-  <button type="button" onclick="toggleHoursAdmin(true)" style="background:#5c1123;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:bold;cursor:pointer;">
-    ⚙️ لوحة تحكم الأدمن
-  </button>
+  <button type="button" onclick="openPhFullAdmin(true)" class="ph-btn-maroon">⚙️ لوحة تحكم الأدمن الكاملة</button>
 </div>
 
-<div id="hoursAdminDashboard" style="display:none;max-width:760px;margin:16px auto;padding:18px;border-radius:16px;background:#fff8f9;color:#2b0a12;border:1px solid #e6c7cf;font-family:sans-serif;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,0.12);">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-    <h3 style="margin:0;color:#5c1123;">⚙️ لوحة تحكم الأدمن الكاملة</h3>
-    <button type="button" onclick="toggleHoursAdmin(false)" style="background:#7f1d1d;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;">إغلاق</button>
+<div id="phFullAdminPanel" class="ph-admin-shell" style="display:none;">
+  <div class="ph-admin-head">
+    <h3 class="ph-admin-title">⚙️ لوحة تحكم الأدمن الكاملة</h3>
+    <button type="button" onclick="openPhFullAdmin(false)" class="ph-btn-close">إغلاق</button>
   </div>
 
-  <!-- 1. الشعار والصوت -->
-  <div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #f0d8de;margin-bottom:12px;">
-    <div style="font-weight:bold;margin-bottom:8px;">🖼️ تغيير شعار الصيدلية وأيقونة التطبيق</div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <input type="file" id="phLogoFile" accept="image/*" onchange="handlePhLogoUpload(this)">
-      <img id="phLogoPreview" src="brand-icon.jpg" alt="شعار" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #ddd;">
-      <button type="button" onclick="resetPhLogo()" style="background:#7f1d1d;color:#fff;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;">استعادة الافتراضي</button>
+  <div class="ph-card-box">
+    <div class="ph-card-heading">🖼️ تغيير شعار الصيدلية وأيقونة التطبيق</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <input type="file" id="phLogoInput" accept="image/*" onchange="onPhLogoChange(this)" style="max-width:220px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" onclick="onPhResetLogo()" class="ph-btn-maroon">استعادة الافتراضي</button>
+        <div id="phLogoCircle" style="width:62px;height:62px;border-radius:50%;background:#fff;border:1px solid #e5cbd2;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:#7a656b;">
+          <img id="phLogoImg" src="brand-icon.jpg" alt="معاينة" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+      </div>
     </div>
   </div>
 
-  <div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #f0d8de;margin-bottom:12px;">
-    <div style="font-weight:bold;margin-bottom:8px;">🔊 إضافة / تغيير صوت الدخول الصحيح (من فيديو أو ملف صوتي)</div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <input type="file" id="phAudioFile" accept="audio/*,video/*" onchange="handlePhAudioUpload(this)">
-      <button type="button" onclick="playPhCustomAudio()" style="background:#15803d;color:#fff;border:none;padding:7px 14px;border-radius:8px;cursor:pointer;">تجربة الصوت</button>
-      <button type="button" onclick="clearPhCustomAudio()" style="background:#7f1d1d;color:#fff;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;">إلغاء الصوت المخصص</button>
+  <div class="ph-card-box">
+    <div class="ph-card-heading">🔊 إضافة / تغيير صوت الدخول الصحيح (من فيديو أو ملف صوتي)</div>
+    <div style="margin-bottom:12px;">
+      <input type="file" id="phAudioInput" accept="audio/*,video/*" onchange="onPhAudioChange(this)">
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" onclick="onPhTestAudio()" class="ph-btn-green">تجربة الصوت</button>
+      <button type="button" onclick="onPhClearAudio()" class="ph-btn-maroon">إلغاء الصوت المخصص</button>
     </div>
   </div>
 
-  <!-- 2. إدارة الموظفين وتغيير الباسوردات -->
-  <div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #f0d8de;margin-bottom:12px;">
-    <div style="font-weight:bold;margin-bottom:8px;">👥 إدارة الموظفين وتغيير الباسوردات</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px;">
-      <input id="phEmpCode" type="text" placeholder="الكود (مثال: S01)" style="padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <input id="phEmpName" type="text" placeholder="اسم الموظف" style="padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <input id="phEmpPass" type="text" placeholder="الباسورد" style="padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <button type="button" onclick="addPhEmployee()" style="background:#15803d;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer;">إضافة</button>
+  <div class="ph-card-box">
+    <div class="ph-card-heading">👥 إدارة الموظفين وتغيير الباسوردات</div>
+    <div id="phStaffRowsWrap"></div>
+    <div class="ph-staff-row" style="margin-top:10px;">
+      <button type="button" onclick="onPhAddStaff()" class="ph-btn-green" style="padding:10px 8px;">إضافة</button>
+      <input type="text" id="phNewStaffPass" placeholder="الباسورد" class="ph-pill-input" style="text-align:center;">
+      <input type="text" id="phNewStaffName" placeholder="اسم الموظف" class="ph-pill-input" style="text-align:center;">
+      <input type="text" id="phNewStaffCode" placeholder="الكود" class="ph-pill-input" style="text-align:center;">
     </div>
-    <div id="phEmpList" style="display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 
-  <!-- 3. إضافة عواميد السجل -->
-  <div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #f0d8de;margin-bottom:12px;">
-    <div style="font-weight:bold;margin-bottom:8px;">📊 إضافة عواميد جديدة للسجل</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <input id="phColName" type="text" placeholder="اسم العمود الجديد (مثال: ملاحظات / إضافي)" style="flex:1;min-width:180px;padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <button type="button" onclick="addPhColumn()" style="background:#5c1123;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;">إضافة عمود</button>
-    </div>
-    <div id="phColList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-  </div>
+  <div class="ph-card-box">
+    <div class="ph-card-heading">📞 إعدادات التطبيق والواتساب</div>
+    <div class="ph-field-label">رقم واتساب التقارير</div>
+    <input type="text" id="phReportPhone" class="ph-pill-input" style="text-align:center;">
 
-  <!-- 4. إعدادات التطبيق والتواصل -->
-  <div style="background:#fff;padding:14px;border-radius:12px;border:1px solid #f0d8de;">
-    <div style="font-weight:bold;margin-bottom:8px;">📞 إعدادات التطبيق والتواصل</div>
-    <div style="display:grid;gap:8px;">
-      <input id="phWaReport" type="text" placeholder="رقم واتساب التقارير" style="padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <input id="phWaComplaint" type="text" placeholder="رقم واتساب الشكاوى" style="padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <input id="phAdminPass" type="text" placeholder="باسورد الأدمن الجديد (اختياري)" style="padding:8px;border-radius:8px;border:1px solid #d1d5db;">
-      <button type="button" onclick="saveAllPhAdminSettings()" style="background:#5c1123;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:bold;cursor:pointer;">💾 حفظ كل إعدادات الأدمن</button>
-    </div>
+    <div class="ph-field-label">رقم واتساب شكاوى التطبيق</div>
+    <input type="text" id="phComplaintPhone" class="ph-pill-input" style="text-align:center;">
+
+    <div class="ph-field-label">باسورد الأدمن الجديد (اختياري)</div>
+    <input type="text" id="phNewAdminSecret" class="ph-pill-input" style="text-align:center;">
+
+    <button type="button" onclick="onPhSaveAllAdmin()" class="ph-save-all-btn">💾 حفظ كل إعدادات الأدمن</button>
   </div>
 </div>
 
 <script>
-const PH_KEYS = {
-  staff: "ph_hours_staff_v1",
-  cols: "ph_hours_cols_v1",
-  logo: "ph_hours_logo_v1",
-  audio: "ph_hours_audio_v1",
-  settings: "ph_hours_settings_v1"
+const PH_STORE = {
+  staff: "ph_burgundy_staff_list_v2",
+  logo: "ph_burgundy_logo_v2",
+  audio: "ph_burgundy_audio_v2",
+  cfg: "ph_burgundy_cfg_v2"
 };
 
-function showPhSuccessToast(msg = "تم التسجيل بنجاح") {
-  const el = document.getElementById("greenToastSuccess");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window.__phToastTimer);
-  window.__phToastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+function showPhSuccess(msg = "تم التسجيل بنجاح") {
+  const b = document.getElementById("phToastBanner");
+  if (!b) return;
+  b.textContent = msg;
+  b.style.display = "block";
+  clearTimeout(window.__phToastT);
+  window.__phToastT = setTimeout(() => { b.style.display = "none"; }, 2400);
 }
 
-function toggleHoursAdmin(show) {
-  const box = document.getElementById("hoursAdminDashboard");
-  if (!box) return;
-  box.style.display = show ? "block" : "none";
+function openPhFullAdmin(show) {
+  const el = document.getElementById("phFullAdminPanel");
+  if (!el) return;
+  el.style.display = show ? "block" : "none";
   if (show) {
-    renderPhStaff();
-    renderPhCols();
-    loadPhSettingsInputs();
+    renderPhStaffRows();
+    fillPhCfgInputs();
   }
 }
 
-function handlePhLogoUpload(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    localStorage.setItem(PH_KEYS.logo, reader.result);
-    document.getElementById("phLogoPreview").src = reader.result;
-    showPhSuccessToast("تم التسجيل بنجاح");
-  };
-  reader.readAsDataURL(file);
+function getPhStaffList() {
+  try {
+    return JSON.parse(localStorage.getItem(PH_STORE.staff) || "[]");
+  } catch {
+    return [];
+  }
 }
 
-function resetPhLogo() {
-  localStorage.removeItem(PH_KEYS.logo);
-  document.getElementById("phLogoPreview").src = "brand-icon.jpg";
-  showPhSuccessToast("تم التسجيل بنجاح");
+function setPhStaffList(arr) {
+  localStorage.setItem(PH_STORE.staff, JSON.stringify(arr));
+  renderPhStaffRows();
 }
 
-function handlePhAudioUpload(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    localStorage.setItem(PH_KEYS.audio, reader.result);
-    showPhSuccessToast("تم التسجيل بنجاح");
-  };
-  reader.readAsDataURL(file);
-}
-
-function playPhCustomAudio() {
-  const src = localStorage.getItem(PH_KEYS.audio) || "media/nasheed.mp4";
-  const player = new Audio(src);
-  player.play().catch(() => {});
-}
-
-function clearPhCustomAudio() {
-  localStorage.removeItem(PH_KEYS.audio);
-  showPhSuccessToast("تم التسجيل بنجاح");
-}
-
-function addPhEmployee() {
-  const code = document.getElementById("phEmpCode").value.trim();
-  const name = document.getElementById("phEmpName").value.trim();
-  const pass = document.getElementById("phEmpPass").value.trim();
-  if (!code || !name || !pass) return alert("أدخل الكود والاسم والباسورد");
-  const list = JSON.parse(localStorage.getItem(PH_KEYS.staff) || "[]");
-  list.push({ code, name, pass });
-  localStorage.setItem(PH_KEYS.staff, JSON.stringify(list));
-  document.getElementById("phEmpCode").value = "";
-  document.getElementById("phEmpName").value = "";
-  document.getElementById("phEmpPass").value = "";
-  renderPhStaff();
-  showPhSuccessToast("تم التسجيل بنجاح");
-}
-
-function deletePhEmployee(idx) {
-  const list = JSON.parse(localStorage.getItem(PH_KEYS.staff) || "[]");
-  list.splice(idx, 1);
-  localStorage.setItem(PH_KEYS.staff, JSON.stringify(list));
-  renderPhStaff();
-  showPhSuccessToast("تم التسجيل بنجاح");
-}
-
-function renderPhStaff() {
-  const wrap = document.getElementById("phEmpList");
+function renderPhStaffRows() {
+  const wrap = document.getElementById("phStaffRowsWrap");
   if (!wrap) return;
-  const list = JSON.parse(localStorage.getItem(PH_KEYS.staff) || "[]");
-  wrap.innerHTML = list.map((u, i) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#fdf2f4;padding:8px 10px;border-radius:8px;gap:6px;flex-wrap:wrap;">
-      <span><strong>${u.code}</strong> | ${u.name} | باسورد: <strong>${u.pass}</strong></span>
-      <button type="button" onclick="deletePhEmployee(${i})" style="background:#7f1d1d;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;">حذف</button>
+  const list = getPhStaffList();
+  wrap.innerHTML = list.map((item, idx) => `
+    <div class="ph-staff-row">
+      <button type="button" onclick="onPhDeleteStaff(${idx})" class="ph-btn-maroon" style="padding:9px 8px;">حذف</button>
+      <input type="text" value="${item.pass || ""}" onchange="onPhEditStaffField(${idx}, 'pass', this.value)" class="ph-pill-input" style="text-align:center;">
+      <input type="text" value="${item.name || ""}" onchange="onPhEditStaffField(${idx}, 'name', this.value)" class="ph-pill-input" style="text-align:center;">
+      <input type="text" value="${item.code || ""}" onchange="onPhEditStaffField(${idx}, 'code', this.value)" class="ph-pill-input" style="text-align:center;">
     </div>
   `).join("");
 }
 
-function addPhColumn() {
-  const colInput = document.getElementById("phColName");
-  const col = colInput.value.trim();
-  if (!col) return;
-  const cols = JSON.parse(localStorage.getItem(PH_KEYS.cols) || "[]");
-  cols.push(col);
-  localStorage.setItem(PH_KEYS.cols, JSON.stringify(cols));
-  colInput.value = "";
-  renderPhCols();
-  showPhSuccessToast("تم التسجيل بنجاح");
+function onPhAddStaff() {
+  const code = document.getElementById("phNewStaffCode").value.trim();
+  const name = document.getElementById("phNewStaffName").value.trim();
+  const pass = document.getElementById("phNewStaffPass").value.trim();
+  if (!code || !name || !pass) return alert("يرجى إدخال الكود والاسم والباسورد");
+  const list = getPhStaffList();
+  list.push({ code, name, pass });
+  document.getElementById("phNewStaffCode").value = "";
+  document.getElementById("phNewStaffName").value = "";
+  document.getElementById("phNewStaffPass").value = "";
+  setPhStaffList(list);
+  showPhSuccess("تم التسجيل بنجاح");
 }
 
-function deletePhColumn(i) {
-  const cols = JSON.parse(localStorage.getItem(PH_KEYS.cols) || "[]");
-  cols.splice(i, 1);
-  localStorage.setItem(PH_KEYS.cols, JSON.stringify(cols));
-  renderPhCols();
-  showPhSuccessToast("تم التسجيل بنجاح");
+function onPhEditStaffField(idx, key, val) {
+  const list = getPhStaffList();
+  if (!list[idx]) return;
+  list[idx][key] = val.trim();
+  localStorage.setItem(PH_STORE.staff, JSON.stringify(list));
+  showPhSuccess("تم التسجيل بنجاح");
 }
 
-function renderPhCols() {
-  const wrap = document.getElementById("phColList");
-  if (!wrap) return;
-  const cols = JSON.parse(localStorage.getItem(PH_KEYS.cols) || "[]");
-  wrap.innerHTML = cols.map((c, i) => `
-    <span style="background:#fce7ec;padding:5px 10px;border-radius:8px;font-size:13px;">
-      ${c} <button type="button" onclick="deletePhColumn(${i})" style="background:none;border:none;color:#7f1d1d;font-weight:bold;cursor:pointer;">×</button>
-    </span>
-  `).join("");
+function onPhDeleteStaff(idx) {
+  const list = getPhStaffList();
+  list.splice(idx, 1);
+  setPhStaffList(list);
+  showPhSuccess("تم التسجيل بنجاح");
 }
 
-function loadPhSettingsInputs() {
-  const s = JSON.parse(localStorage.getItem(PH_KEYS.settings) || "{}");
-  if (s.waReport) document.getElementById("phWaReport").value = s.waReport;
-  if (s.waComplaint) document.getElementById("phWaComplaint").value = s.waComplaint;
-  if (s.adminPass) document.getElementById("phAdminPass").value = s.adminPass;
-}
-
-function saveAllPhAdminSettings() {
-  const settings = {
-    waReport: document.getElementById("phWaReport").value.trim(),
-    waComplaint: document.getElementById("phWaComplaint").value.trim(),
-    adminPass: document.getElementById("phAdminPass").value.trim()
+function onPhLogoChange(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    localStorage.setItem(PH_STORE.logo, r.result);
+    document.getElementById("phLogoImg").src = r.result;
+    showPhSuccess("تم التسجيل بنجاح");
   };
-  localStorage.setItem(PH_KEYS.settings, JSON.stringify(settings));
-  showPhSuccessToast("تم التسجيل بنجاح");
+  r.readAsDataURL(file);
+}
+
+function onPhResetLogo() {
+  localStorage.removeItem(PH_STORE.logo);
+  document.getElementById("phLogoImg").src = "brand-icon.jpg";
+  showPhSuccess("تم التسجيل بنجاح");
+}
+
+function onPhAudioChange(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    localStorage.setItem(PH_STORE.audio, r.result);
+    showPhSuccess("تم التسجيل بنجاح");
+  };
+  r.readAsDataURL(file);
+}
+
+function onPhTestAudio() {
+  const src = localStorage.getItem(PH_STORE.audio) || "media/nasheed.mp4";
+  new Audio(src).play().catch(() => {});
+}
+
+function onPhClearAudio() {
+  localStorage.removeItem(PH_STORE.audio);
+  showPhSuccess("تم التسجيل بنجاح");
+}
+
+function fillPhCfgInputs() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem(PH_STORE.cfg) || "{}");
+    if (cfg.reportPhone) document.getElementById("phReportPhone").value = cfg.reportPhone;
+    if (cfg.complaintPhone) document.getElementById("phComplaintPhone").value = cfg.complaintPhone;
+    if (cfg.adminSecret) document.getElementById("phNewAdminSecret").value = cfg.adminSecret;
+  } catch {}
+}
+
+function onPhSaveAllAdmin() {
+  const cfg = {
+    reportPhone: document.getElementById("phReportPhone").value.trim(),
+    complaintPhone: document.getElementById("phComplaintPhone").value.trim(),
+    adminSecret: document.getElementById("phNewAdminSecret").value.trim()
+  };
+  localStorage.setItem(PH_STORE.cfg, JSON.stringify(cfg));
+  showPhSuccess("تم التسجيل بنجاح");
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  const savedLogo = localStorage.getItem(PH_KEYS.logo);
-  if (savedLogo && document.getElementById("phLogoPreview")) {
-    document.getElementById("phLogoPreview").src = savedLogo;
+  const savedLogo = localStorage.getItem(PH_STORE.logo);
+  if (savedLogo && document.getElementById("phLogoImg")) {
+    document.getElementById("phLogoImg").src = savedLogo;
   }
 });
 </script>
