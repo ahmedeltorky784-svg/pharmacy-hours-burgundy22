@@ -1657,50 +1657,5 @@
     💬 تواصل واتساب الصيدلية (01033520518)
   </a>
 </div>
-
-
-
-<audio id="scheduleNasheedAudio" src="./media/nasheed.mp4" preload="auto" loop></audio>
-<script id="scheduleNasheedTrigger">
-(function() {
-  let playedOnce = false;
-  function triggerNasheed() {
-    const aud = document.getElementById("scheduleNasheedAudio");
-    if (!aud) return;
-    if (!playedOnce) {
-      playedOnce = true;
-      aud.currentTime = 0;
-    }
-    if (aud.paused) {
-      aud.play().catch(function() {
-        playedOnce = false;
-      });
-    }
-  }
-
-  function isScheduleControl(el) {
-    if (!el || !el.matches) return false;
-    return el.matches(
-      'input[type="date"], input[type="time"], input[type="datetime-local"], ' +
-      '[id*="clock" i], [class*="clock" i], [id*="time" i], [id*="date" i], ' +
-      '[id*="hour" i], [id*="min" i], [id*="shift" i], [id*="schedule" i], ' +
-      '[name*="time" i], [name*="date" i], [class*="time" i], [class*="date" i]'
-    );
-  }
-
-  ["change", "input", "focusin"].forEach(function(evtName) {
-    document.addEventListener(evtName, function(ev) {
-      const target = ev.target;
-      const control = isScheduleControl(target)
-        ? target
-        : (target && target.closest ? target.closest('[class*="clock"], [id*="clock"], .clock-sel-group') : null);
-      if (control) {
-        triggerNasheed();
-      }
-    }, true);
-  });
-})();
-</script>
-
 </body>
 </html>
