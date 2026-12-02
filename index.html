@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سجل ساعات العمل | صيدلية د/محمد فتحي رضوان</title>
+<link rel="icon" type="image/jpeg" href="./brand-icon.jpg" />
+<link rel="apple-touch-icon" href="./brand-icon.jpg" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --burgundy-dark: #26050e;
+    --burgundy-main: #4a0e1e;
+    --burgundy-mid: #6b162d;
+    --card-bg: #fff9fa;
+    --surface: #ffffff;
+    --border-soft: #ead4da;
+    --text-main: #2a0a13;
+    --text-muted: #7a4b58;
+    --accent: #7a1430;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(160deg, var(--burgundy-dark) 0%, var(--burgundy-main) 50%, var(--burgundy-mid) 100%);
+    min-height: 100vh;
+    color: var(--text-main);
+    padding: 16px 12px 56px;
+  }
+
+  .lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: linear-gradient(160deg, #1d040b 0%, #3d0a18 55%, #5c1125 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .lock-screen.unlocked { display: none; }
+  .lock-card {
+    width: 100%;
+    max-width: 410px;
+    background: #fff9fa;
+    border-radius: 24px;
+    padding: 26px 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    position: relative;
+  }
+  .lock-card.shake {
+    animation: lockShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes lockShake {
+    10%, 90% { transform: translateX(-4px); }
+    20%, 80% { transform: translateX(7px); }
+    30%, 50%, 70% { transform: translateX(-9px); }
+    40%, 60% { transform: translateX(9px); }
+  }
+  .lock-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .lock-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f6e3e8;
+    color: var(--burgundy-main);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .lock-card h2 { color: var(--burgundy-main); font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .lock-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; }
+  .lock-input {
+    width: 100%;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-main);
+    background: #fff;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .lock-input:focus { border-color: var(--accent); }
+  .pass-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .pass-wrap .lock-input {
+    margin-bottom: 0;
+    padding-left: 44px;
+  }
+  .toggle-pass-btn {
+    position: absolute;
+    left: 10px;
+    background: transparent;
+    border: none;
+    color: var(--burgundy-main);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .toggle-pass-btn:hover { background: #f6e3e8; }
+  .lock-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 11px;
+    background: linear-gradient(135deg, #6b162d 0%, #3d0917 100%);
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .lock-err { color: var(--danger); font-size: 13px; font-weight: 800; margin-top: 10px; min-height: 22px; }
+
+  .app { max-width: 960px; margin: 0 auto; }
+
+  .top-header {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 22px;
+    padding: 16px;
+    color: #fff;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .header-brand-group { display: flex; align-items: center; gap: 10px; }
+  .inner-logo-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 1px solid rgba(255, 227, 234, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .inner-logo-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .header-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .header-main-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .header-user-code {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffe3ea;
+  }
+  .small-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .admin-badge-btn {
+    background: #ffe3ea;
+    color: var(--burgundy-main);
+    border: none;
+    border-radius: 11px;
+    padding: 7px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .wa-report-btn {
+    background: #fff9fa;
+    color: var(--burgundy-main);
+    border: none;
+    border-radius: 11px;
+    padding: 7px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .complaint-btn {
+    background: rgba(255, 227, 234, 0.18);
+    color: #ffe3ea;
+    border: 1px solid rgba(255, 227, 234, 0.38);
+    border-radius: 11px;
+    padding: 7px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .admin-panel {
+    display: none;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 32px rgba(20, 2, 7, 0.35);
+    border: 2px solid #d9a7b4;
+  }
+  .admin-panel.open { display: block; }
+  .admin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .admin-title { color: var(--burgundy-main); font-size: 15px; font-weight: 800; }
+  .admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .admin-box {
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .admin-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--burgundy-main);
+    margin-bottom: 6px;
+  }
+  .admin-box input, .admin-box select {
+    width: 100%;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    background: #fff;
+    margin-bottom: 6px;
+  }
+  .admin-act-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--burgundy-main);
+    color: #fff;
+  }
+  .admin-act-btn.danger { background: var(--danger); }
+  .admin-act-btn.secondary { background: #efe0e5; color: var(--text-main); }
+  .admin-msg { font-size: 12px; font-weight: 800; color: var(--accent); margin-top: 6px; min-height: 18px; }
+  .custom-cols-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .col-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f6e3e8;
+    color: var(--burgundy-main);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .col-chip button {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .meta-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .meta-controls input, .meta-controls select {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .emp-input { flex: 1; min-width: 165px; }
+  .rate-input { width: 125px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 12px 28px rgba(24, 3, 9, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+  }
+  .stat-title { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 800; color: var(--accent); margin: 2px 0 4px; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .withdraw-input {
+    width: 100%;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    background: #fff;
+    margin: 2px 0 6px;
+  }
+
+  .notes-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 28px rgba(24, 3, 9, 0.25);
+  }
+  .notes-card label { display: block; font-size: 13px; font-weight: 800; color: var(--burgundy-main); margin-bottom: 8px; }
+  .notes-textarea {
+    width: 100%;
+    min-height: 66px;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    background: #fff;
+    resize: vertical;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 16px 36px rgba(20, 2, 7, 0.32);
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; }
+  thead th {
+    background: #f5e6ea;
+    color: var(--burgundy-main);
+    font-weight: 800;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--border-soft);
+    white-space: nowrap;
+  }
+  tbody td { padding: 9px 6px; border-bottom: 1px solid #f2e4e8; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fffafb; }
+  .idx-col { color: var(--text-muted); font-weight: 700; }
+  .day-col { font-weight: 700; }
+  .date-col { color: var(--text-muted); direction: ltr; }
+
+  .time-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 112px;
+    padding: 7px 12px;
+    background: #fff;
+    border: 1.5px solid #e3c8d0;
+    border-radius: 13px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-main);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(74, 14, 30, 0.05);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .time-pill-btn:hover { border-color: var(--accent); background: #fff7f9; }
+  .time-pill-btn.has-val { border-color: var(--burgundy-mid); background: #fdf3f6; color: var(--burgundy-main); }
+  .pill-part { color: var(--text-muted); font-weight: 700; }
+  .time-pill-btn.has-val .pill-part { color: var(--burgundy-main); font-weight: 800; }
+  .pill-colon { color: var(--burgundy-main); font-weight: 800; }
+
+  .row-note-input, .custom-col-input {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+    background: #fff;
+    min-width: 120px;
+  }
+  .net-badge {
+    display: inline-block;
+    min-width: 56px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+  .net-badge.active { background: #f6e3e8; color: var(--burgundy-main); }
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .del-btn:hover { color: var(--danger); background: #fee2e2; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: rgba(15, 2, 6, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 410px;
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  .modal-box h3 { color: var(--burgundy-main); font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+  .modal-box p { color: var(--text-muted); font-size: 12px; margin-bottom: 12px; }
+  .modal-textarea {
+    width: 100%;
+    min-height: 90px;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    color: var(--text-main);
+    background: #fff;
+    margin-bottom: 12px;
+    resize: vertical;
+  }
+
+  .clock-card {
+    width: 100%;
+    max-width: 340px;
+    background: #2f2a2d;
+    color: #fff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  .clock-top {
+    background: #4a0e1e;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .clock-title-sub { font-size: 11px; color: #f5cbd6; font-weight: 700; margin-bottom: 4px; }
+  .clock-digital {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    direction: ltr;
+    color: #fff;
+  }
+  .ampm-col { display: flex; flex-direction: column; gap: 4px; }
+  .ampm-btn {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffe3ea;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ampm-btn.active { background: #fff9fa; color: var(--burgundy-main); border-color: #fff; }
+  .clock-body { padding: 16px; }
+  .clock-selectors {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .clock-sel-group label {
+    display: block;
+    font-size: 11px;
+    color: #e4cfd5;
+    font-weight: 700;
+    margin-bottom: 5px;
+    text-align: center;
+  }
+  .clock-sel {
+    width: 100%;
+    background: #423b3f;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 9px 6px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .clock-colon-big { font-size: 24px; font-weight: 800; color: #ffb8ca; padding-top: 18px; }
+  .clock-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .clock-clear-btn {
+    background: transparent;
+    border: none;
+    color: #ffb8ca;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+  .clock-right-btns { display: flex; gap: 6px; }
+  .clock-cancel-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: none;
+    border-radius: 11px;
+    padding: 8px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .clock-set-btn {
+    background: #fff9fa;
+    color: var(--burgundy-main);
+    border: none;
+    border-radius: 11px;
+    padding: 8px 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal-send {
+    background: var(--burgundy-main);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal-cancel {
+    background: #f1e2e6;
+    color: var(--text-main);
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="lock-screen" id="lockScreen">
+  <form class="lock-card" id="lockCard">
+    <div class="lock-top-bar">
+      <span class="lock-status-pill" id="lockStatusBadge">🔒 مقفول</span>
+      <span style="font-size:11px;color:var(--text-muted);font-weight:700;">سجل الصيدلية</span>
+    </div>
+    <h2>تسجيل الدخول للسجل</h2>
+    <p>اختر الاسم وأدخل كلمة المرور</p>
+    <select class="lock-input" id="userSelect" aria-label="اختيار الاسم">
+      <option value="">-- اختر الاسم أو الأدمن --</option>
+      <option value="__admin__">الأدمن (المسؤول الكامل)</option>
+    </select>
+    <div class="pass-wrap">
+      <input type="password" class="lock-input" id="passInput" placeholder="كلمة المرور" autocomplete="off" />
+      <button type="button" class="toggle-pass-btn" id="togglePassBtn">إظهار</button>
+    </div>
+    <button type="submit" class="lock-btn" id="lockSubmitBtn">دخول</button>
+    <div class="lock-err" id="lockErr"></div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="complaintModal">
+  <div class="modal-box">
+    <h3>إرسال شكوى عن التطبيق</h3>
+    <p>سيتم إرسال الشكوى عبر واتساب إلى الرقم 01033520518</p>
+    <textarea class="modal-textarea" id="complaintText" placeholder="اكتب تفاصيل الشكوى أو الملاحظة على التطبيق..."></textarea>
+    <div class="modal-actions">
+      <button type="button" class="modal-cancel" id="cancelComplaintBtn">إلغاء</button>
+      <button type="button" class="modal-send" id="sendComplaintBtn">إرسال عبر واتساب</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="clockModal">
+  <div class="clock-card" role="dialog" aria-modal="true">
+    <div class="clock-top">
+      <div>
+        <div class="clock-title-sub" id="clockModalLabel">تحديد الوقت</div>
+        <div class="clock-digital" id="clockDigitalDisplay">12:00</div>
+      </div>
+      <div class="ampm-col">
+        <button type="button" class="ampm-btn" id="amBtn" data-period="AM">ص</button>
+        <button type="button" class="ampm-btn active" id="pmBtn" data-period="PM">م</button>
+      </div>
+    </div>
+    <div class="clock-body">
+      <div class="clock-selectors">
+        <div class="clock-sel-group">
+          <label for="clockHourSel">الساعة</label>
+          <select id="clockHourSel" class="clock-sel"></select>
+        </div>
+        <div class="clock-colon-big">:</div>
+        <div class="clock-sel-group">
+          <label for="clockMinSel">الدقيقة</label>
+          <select id="clockMinSel" class="clock-sel"></select>
+        </div>
+      </div>
+      <div class="clock-footer">
+        <button type="button" class="clock-clear-btn" id="clockClearBtn">مسح</button>
+        <div class="clock-right-btns">
+          <button type="button" class="clock-cancel-btn" id="clockCancelBtn">إلغاء</button>
+          <button type="button" class="clock-set-btn" id="clockSetBtn">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="top-header">
+    <div class="brand-row">
+      <div class="header-brand-group">
+        <div class="inner-logo-mark" aria-hidden="true">
+          <img src="./brand-icon.jpg" alt="شعار صيدلية د/محمد فتحي رضوان" />
+        </div>
+        <div class="header-title-wrap">
+          <div class="header-main-title">سجل ساعات العمل</div>
+          <div class="header-user-code" id="activeUserCodeBadge">الحساب النشط: —</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" class="admin-badge-btn" id="toggleAdminBtn">لوحة الأدمن</button>
+        <button type="button" class="wa-report-btn" id="sendReportBtn">إرسال التقرير لد. محمد</button>
+        <button type="button" class="complaint-btn" id="openComplaintBtn">إرسال شكوى</button>
+        <button type="button" class="small-btn" id="clearMonthBtn">مسح الشهر</button>
+        <button type="button" class="small-btn" id="lockNowBtn">قفل السجل</button>
+      </div>
+    </div>
+
+    <div class="meta-controls">
+      <input type="text" class="emp-input" id="employeeName" placeholder="اسم الموظف" />
+      <select id="monthSelect" aria-label="الشهر"></select>
+      <select id="yearSelect" aria-label="السنة"></select>
+      <input type="number" class="rate-input" id="hourlyRate" min="0" step="0.5" placeholder="قيمة الساعة" />
+    </div>
+  </div>
+
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-head">
+      <div class="admin-title">تحكم الأدمن الكامل (باسورد: eltorky)</div>
+      <button type="button" class="admin-act-btn secondary" id="closeAdminBtn">إخفاء اللوحة</button>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-box">
+        <label for="adminTargetUser">اختيار الموظف وتعديل الاسم والباسورد</label>
+        <select id="adminTargetUser"></select>
+        <input type="text" id="adminEditName" placeholder="تعديل اسم الموظف" />
+        <input type="text" id="adminNewPass" placeholder="تغيير باسورد الموظف" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="admin-act-btn" id="adminSaveEmployeeBtn">حفظ البيانات</button>
+          <button type="button" class="admin-act-btn secondary" id="adminSwitchUserBtn">فتح سجله</button>
+        </div>
+      </div>
+
+      <div class="admin-box">
+        <label for="adminAddUserName">إضافة موظف جديد</label>
+        <input type="text" id="adminAddUserName" placeholder="اسم الموظف الجديد" />
+        <input type="text" id="adminAddUserPass" placeholder="باسورد الموظف الجديد" />
+        <button type="button" class="admin-act-btn" id="adminAddUserBtn">إضافة الموظف</button>
+      </div>
+
+      <div class="admin-box">
+        <label for="adminNewColName">إضافة عمود جديد في الجدول</label>
+        <input type="text" id="adminNewColName" placeholder="اسم العمود (مثلاً: إضافي / مكافأة)" />
+        <button type="button" class="admin-act-btn" id="adminAddColBtn">إضافة العمود</button>
+        <button type="button" class="admin-act-btn danger" style="margin-top:6px;" id="adminResetUserMonthBtn">مسح شهر الموظف</button>
+        <div class="custom-cols-tags" id="customColsTags"></div>
+      </div>
+    </div>
+
+    <div class="admin-msg" id="adminMsg"></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-title">أيام العمل المسجلة</div>
+      <div class="stat-value" id="workedDaysVal">0 يوم</div>
+      <div class="stat-sub" id="avgDayVal">متوسط اليوم: 0:00</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">إجمالي الساعات الصافية</div>
+      <div class="stat-value" id="totalHoursVal">0:00</div>
+      <div class="stat-sub" id="grossPaySub">الإجمالي التقديري: —</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-title">سحب مصاريف خلال الشهر</div>
+      <input type="number" id="monthlyWithdraw" class="withdraw-input" min="0" step="0.5" placeholder="0" />
+      <div class="stat-sub" id="remainingPaySub">المتبقي التقديري: —</div>
+    </div>
+  </div>
+
+  <div class="notes-card">
+    <label for="monthNotes">ملاحظات الشهر</label>
+    <textarea id="monthNotes" class="notes-textarea" placeholder="اكتب أي ملاحظات تخص الشهر أو المصاريف أو المواعيد..."></textarea>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead id="daysHead"></thead>
+        <tbody id="daysBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PASS = "eltorky";
+  const DR_MOHAMED_WA = "201066044117";
+  const COMPLAINT_WA = "201033520518";
+  const WRONG_PASS_MSG = "اكتب صح بسرعة ورانا شغل مش فاضيين";
+
+  function playFallbackTone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(740, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.23);
+    } catch (e) {}
+  }
+
+  function speakThankYou() {
+    playFallbackTone();
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Thank you");
+        utter.lang = "en-US";
+        utter.rate = 1.0;
+        utter.pitch = 1.05;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (e) {}
+  }
+
+  const DEFAULT_USERS = [
+    { id: "u01", name: "د.محمد فايد", pass: "mm" },
+    { id: "u02", name: "د. احمد صلاح", pass: "am" },
+    { id: "u03", name: "عبدالرحمن a2", pass: "ab" },
+    { id: "u04", name: "مهند الشافعي", pass: "mh" },
+    { id: "u05", name: "ا.محمد النجدي", pass: "mnm" },
+    { id: "u06", name: "ا.محمد وزيزة", pass: "mz" },
+    { id: "u07", name: "ا.خالد", pass: "kh" },
+    { id: "u08", name: "ا.احمد صبح", pass: "eltorky" },
+    { id: "u09", name: "ام زياد", pass: "ss" },
+    { id: "u10", name: "ا.سمر", pass: "s" },
+    { id: "u11", name: "ا.فاطمة", pass: "f" },
+    { id: "u12", name: "ا.نانسي", pass: "n" },
+    { id: "u13", name: "ا.منه", pass: "m" },
+    { id: "u14", name: "ا.نورهان", pass: "nr" },
+    { id: "u15", name: "ا.دينا", pass: "d" },
+    { id: "u16", name: "ا.نشوه", pass: "nn" },
+    { id: "u17", name: "ا.نور النجدي", pass: "no" },
+    { id: "u18", name: "ا.عزيزة", pass: "az" },
+    { id: "u19", name: "ا.ريم", pass: "reem" }
+  ];
+
+  function loadUsers() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("burgundy_users_list") || "null");
+      if (!Array.isArray(saved) || !saved.length) return [...DEFAULT_USERS];
+      const merged = [...saved];
+      DEFAULT_USERS.forEach(defU => {
+        if (!merged.some(m => m.id === defU.id)) {
+          merged.push(defU);
+        }
+      });
+      return merged;
+    } catch {
+      return [...DEFAULT_USERS];
+    }
+  }
+  function saveUsers(list) {
+    localStorage.setItem("burgundy_users_list", JSON.stringify(list));
+  }
+
+  function loadCustomCols() {
+    try {
+      const cols = JSON.parse(localStorage.getItem("burgundy_custom_cols") || "[]");
+      return Array.isArray(cols) ? cols : [];
+    } catch {
+      return [];
+    }
+  }
+  function saveCustomCols(cols) {
+    localStorage.setItem("burgundy_custom_cols", JSON.stringify(cols));
+  }
+
+  let USERS = loadUsers();
+  saveUsers(USERS);
+  let CUSTOM_COLS = loadCustomCols();
+
+  const lockScreen = document.getElementById("lockScreen");
+  const lockCard = document.getElementById("lockCard");
+  const lockSubmitBtn = document.getElementById("lockSubmitBtn");
+  const lockStatusBadge = document.getElementById("lockStatusBadge");
+  const userSelect = document.getElementById("userSelect");
+  const passInput = document.getElementById("passInput");
+  const togglePassBtn = document.getElementById("togglePassBtn");
+  const lockErr = document.getElementById("lockErr");
+  const employeeNameInput = document.getElementById("employeeName");
+  const activeUserCodeBadge = document.getElementById("activeUserCodeBadge");
+  const adminPanel = document.getElementById("adminPanel");
+  const adminTargetUser = document.getElementById("adminTargetUser");
+  const adminEditName = document.getElementById("adminEditName");
+  const adminNewPass = document.getElementById("adminNewPass");
+  const adminMsg = document.getElementById("adminMsg");
+  const customColsTags = document.getElementById("customColsTags");
+
+  let activeUserKey = localStorage.getItem("burgundy_unlocked_user") || "";
+  let isAdminLoggedIn = localStorage.getItem("burgundy_unlocked_admin") === "1";
+
+  function applyLockState() {
+    const isUnlocked = Boolean(activeUserKey || isAdminLoggedIn);
+    if (isUnlocked) {
+      lockScreen.classList.add("unlocked");
+      lockStatusBadge.textContent = "🔓 مفتوح";
+      if (isAdminLoggedIn) adminPanel.classList.add("open");
+    } else {
+      lockScreen.classList.remove("unlocked");
+      lockStatusBadge.textContent = "🔒 مقفول";
+      adminPanel.classList.remove("open");
+    }
+  }
+
+  function triggerShakeError(msg) {
+    lockErr.textContent = msg;
+    lockCard.classList.remove("shake");
+    void lockCard.offsetWidth;
+    lockCard.classList.add("shake");
+  }
+
+  togglePassBtn.addEventListener("click", () => {
+    const isHidden = passInput.type === "password";
+    passInput.type = isHidden ? "text" : "password";
+    togglePassBtn.textContent = isHidden ? "إخفاء" : "إظهار";
+    passInput.focus();
+  });
+
+  function updateHeaderBadge() {
+    const u = USERS.find(x => x.id === activeUserKey);
+    if (u) {
+      activeUserCodeBadge.textContent = `الحساب: ${u.name}`;
+    } else if (isAdminLoggedIn) {
+      activeUserCodeBadge.textContent = "الحساب: الأدمن";
+    } else {
+      activeUserCodeBadge.textContent = "الحساب النشط: —";
+    }
+  }
+
+  function syncAdminTargetFields() {
+    const u = USERS.find(x => x.id === adminTargetUser.value);
+    if (u) {
+      adminEditName.value = u.name;
+      adminNewPass.value = u.pass;
+    } else {
+      adminEditName.value = "";
+      adminNewPass.value = "";
+    }
+  }
+
+  function refreshUserDropdowns(selectedId) {
+    const currentVal = selectedId || adminTargetUser.value || userSelect.value;
+    userSelect.innerHTML = '<option value="">-- اختر الاسم أو الأدمن --</option><option value="__admin__">الأدمن (المسؤول الكامل)</option>';
+    adminTargetUser.innerHTML = "";
+    USERS.forEach(u => {
+      const opt1 = document.createElement("option");
+      opt1.value = u.id;
+      opt1.textContent = u.name;
+      userSelect.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = u.id;
+      opt2.textContent = `${u.name} — باسورد: ${u.pass}`;
+      adminTargetUser.appendChild(opt2);
+    });
+    if (currentVal && currentVal !== "__admin__") {
+      adminTargetUser.value = currentVal;
+    }
+    syncAdminTargetFields();
+    updateHeaderBadge();
+  }
+  refreshUserDropdowns();
+
+  function renderCustomColsChips() {
+    customColsTags.innerHTML = "";
+    CUSTOM_COLS.forEach(col => {
+      const chip = document.createElement("span");
+      chip.className = "col-chip";
+      chip.innerHTML = `${col.title} <button type="button" title="حذف العمود">✕</button>`;
+      chip.querySelector("button").addEventListener("click", () => {
+        CUSTOM_COLS = CUSTOM_COLS.filter(c => c.id !== col.id);
+        saveCustomCols(CUSTOM_COLS);
+        renderCustomColsChips();
+        renderTable();
+        adminMsg.textContent = `تم حذف العمود: ${col.title}`;
+      });
+      customColsTags.appendChild(chip);
+    });
+  }
+  renderCustomColsChips();
+
+  applyLockState();
+  updateHeaderBadge();
+
+  function handleLoginAttempt(event) {
+    if (event) event.preventDefault();
+    const selVal = userSelect.value;
+    const enteredPass = passInput.value.trim();
+
+    if (!selVal) {
+      triggerShakeError(WRONG_PASS_MSG);
+      return;
+    }
+
+    if (!enteredPass) {
+      triggerShakeError(WRONG_PASS_MSG);
+      passInput.focus();
+      return;
+    }
+
+    if (selVal === "__admin__") {
+      if (enteredPass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        localStorage.setItem("burgundy_unlocked_admin", "1");
+        if (!activeUserKey && USERS[0]) {
+          activeUserKey = USERS[0].id;
+          localStorage.setItem("burgundy_unlocked_user", activeUserKey);
+        }
+        passInput.value = "";
+        passInput.type = "password";
+        togglePassBtn.textContent = "إظهار";
+        lockErr.textContent = "";
+        speakThankYou();
+        applyLockState();
+        updateHeaderBadge();
+        renderTable();
+      } else {
+        triggerShakeError(WRONG_PASS_MSG);
+        passInput.select();
+      }
+      return;
+    }
+
+    const chosen = USERS.find(u => u.id === selVal);
+    if (!chosen) {
+      triggerShakeError(WRONG_PASS_MSG);
+      return;
+    }
+
+    if (enteredPass === chosen.pass || enteredPass === ADMIN_PASS) {
+      activeUserKey = chosen.id;
+      localStorage.setItem("burgundy_unlocked_user", activeUserKey);
+      if (enteredPass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        localStorage.setItem("burgundy_unlocked_admin", "1");
+      }
+      passInput.value = "";
+      passInput.type = "password";
+      togglePassBtn.textContent = "إظهار";
+      lockErr.textContent = "";
+      if (!employeeNameInput.value.trim()) {
+        employeeNameInput.value = chosen.name;
+        localStorage.setItem(empKey(), chosen.name);
+      }
+      speakThankYou();
+      applyLockState();
+      updateHeaderBadge();
+      renderTable();
+    } else {
+      triggerShakeError(WRONG_PASS_MSG);
+      passInput.select();
+    }
+  }
+
+  lockCard.addEventListener("submit", handleLoginAttempt);
+  lockSubmitBtn.addEventListener("click", handleLoginAttempt);
+
+  document.getElementById("lockNowBtn").addEventListener("click", () => {
+    localStorage.removeItem("burgundy_unlocked_user");
+    localStorage.removeItem("burgundy_unlocked_admin");
+    activeUserKey = "";
+    isAdminLoggedIn = false;
+    passInput.value = "";
+    passInput.type = "password";
+    togglePassBtn.textContent = "إظهار";
+    lockErr.textContent = "";
+    applyLockState();
+    updateHeaderBadge();
+  });
+
+  document.getElementById("toggleAdminBtn").addEventListener("click", () => {
+    if (isAdminLoggedIn) {
+      adminPanel.classList.toggle("open");
+      return;
+    }
+    const entered = prompt("أدخل باسورد الأدمن:");
+    if (entered === null) return;
+    if (entered.trim() === ADMIN_PASS) {
+      isAdminLoggedIn = true;
+      localStorage.setItem("burgundy_unlocked_admin", "1");
+      adminPanel.classList.add("open");
+      updateHeaderBadge();
+      adminMsg.textContent = "تم تفعيل صلاحيات الأدمن الكاملة.";
+    } else {
+      alert(WRONG_PASS_MSG);
+    }
+  });
+
+  document.getElementById("closeAdminBtn").addEventListener("click", () => {
+    adminPanel.classList.remove("open");
+  });
+
+  adminTargetUser.addEventListener("change", syncAdminTargetFields);
+
+  document.getElementById("adminSaveEmployeeBtn").addEventListener("click", () => {
+    const targetId = adminTargetUser.value;
+    const updatedName = adminEditName.value.trim();
+    const updatedPass = adminNewPass.value.trim();
+    if (!targetId || !updatedName || !updatedPass) {
+      adminMsg.textContent = "أدخل الاسم والباسورد أولاً.";
+      return;
+    }
+    USERS = USERS.map(u => u.id === targetId ? { ...u, name: updatedName, pass: updatedPass } : u);
+    saveUsers(USERS);
+    localStorage.setItem(`u_${targetId}_burgundy_employee_name`, updatedName);
+    refreshUserDropdowns(targetId);
+    if (activeUserKey === targetId) {
+      employeeNameInput.value = updatedName;
+    }
+    adminMsg.textContent = `تم حفظ الاسم (${updatedName}) والباسورد بنجاح.`;
+  });
+
+  document.getElementById("adminSwitchUserBtn").addEventListener("click", () => {
+    const targetId = adminTargetUser.value;
+    if (!targetId) return;
+    activeUserKey = targetId;
+    localStorage.setItem("burgundy_unlocked_user", activeUserKey);
+    const u = USERS.find(x => x.id === targetId);
+    if (u && !localStorage.getItem(empKey())) {
+      localStorage.setItem(empKey(), u.name);
+    }
+    updateHeaderBadge();
+    renderTable();
+    adminMsg.textContent = `تم فتح سجل: ${u ? u.name : targetId}`;
+  });
+
+  document.getElementById("adminResetUserMonthBtn").addEventListener("click", () => {
+    const targetId = adminTargetUser.value;
+    if (!targetId) return;
+    const prevKey = activeUserKey;
+    activeUserKey = targetId;
+    localStorage.removeItem(storageKey());
+    localStorage.removeItem(withdrawKey());
+    localStorage.removeItem(notesKey());
+    activeUserKey = prevKey;
+    if (prevKey === targetId) renderTable();
+    adminMsg.textContent = "تم مسح بيانات الشهر للموظف المحدد.";
+  });
+
+  document.getElementById("adminAddUserBtn").addEventListener("click", () => {
+    const nameVal = document.getElementById("adminAddUserName").value.trim();
+    const passVal = document.getElementById("adminAddUserPass").value.trim();
+    if (!nameVal || !passVal) {
+      adminMsg.textContent = "أدخل اسم الموظف وباسورد له.";
+      return;
+    }
+    const newId = "u_" + Date.now();
+    USERS.push({ id: newId, name: nameVal, pass: passVal });
+    saveUsers(USERS);
+    localStorage.setItem(`u_${newId}_burgundy_employee_name`, nameVal);
+    refreshUserDropdowns(newId);
+    document.getElementById("adminAddUserName").value = "";
+    document.getElementById("adminAddUserPass").value = "";
+    adminMsg.textContent = `تمت إضافة الموظف ${nameVal} بنجاح.`;
+  });
+
+  document.getElementById("adminAddColBtn").addEventListener("click", () => {
+    const colInput = document.getElementById("adminNewColName");
+    const title = colInput.value.trim();
+    if (!title) {
+      adminMsg.textContent = "اكتب اسم العمود الجديد أولاً.";
+      return;
+    }
+    const id = "col_" + Date.now();
+    CUSTOM_COLS.push({ id, title });
+    saveCustomCols(CUSTOM_COLS);
+    colInput.value = "";
+    renderCustomColsChips();
+    renderTable();
+    adminMsg.textContent = `تمت إضافة العمود "${title}" إلى الجدول.`;
+  });
+
+  const ARABIC_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  const ARABIC_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+  const monthSelect = document.getElementById("monthSelect");
+  const yearSelect = document.getElementById("yearSelect");
+  const hourlyRateInput = document.getElementById("hourlyRate");
+  const withdrawInput = document.getElementById("monthlyWithdraw");
+  const monthNotesInput = document.getElementById("monthNotes");
+  const daysHead = document.getElementById("daysHead");
+  const daysBody = document.getElementById("daysBody");
+
+  ARABIC_MONTHS.forEach((name, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = name;
+    monthSelect.appendChild(opt);
+  });
+  for (let y = 2025; y <= 2028; y++) {
+    const opt = document.createElement("option");
+    opt.value = y;
+    opt.textContent = y;
+    yearSelect.appendChild(opt);
+  }
+
+  monthSelect.value = "11";
+  yearSelect.value = "2026";
+
+  function userPrefix() { return activeUserKey ? `u_${activeUserKey}_` : "u_default_"; }
+  function empKey() { return `${userPrefix()}burgundy_employee_name`; }
+  function rateKey() { return `${userPrefix()}burgundy_hourly_rate`; }
+  function storageKey() { return `${userPrefix()}burgundy_hours_${yearSelect.value}_${monthSelect.value}`; }
+  function withdrawKey() { return `${userPrefix()}burgundy_withdraw_${yearSelect.value}_${monthSelect.value}`; }
+  function notesKey() { return `${userPrefix()}burgundy_notes_${yearSelect.value}_${monthSelect.value}`; }
+
+  function loadMonthData() {
+    try { return JSON.parse(localStorage.getItem(storageKey()) || "{}"); }
+    catch { return {}; }
+  }
+  function saveMonthData(data) { localStorage.setItem(storageKey(), JSON.stringify(data)); }
+
+  function formatDuration(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${h}:${String(m).padStart(2, "0")}`;
+  }
+
+  function toMinutes(hStr, mStr) {
+    if (hStr === "" || mStr === "" || hStr == null || mStr == null) return null;
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return h * 60 + m;
+  }
+
+  function calcNetMinutes(entry) {
+    if (!entry) return null;
+    const s = toMinutes(entry.startH, entry.startM);
+    const e = toMinutes(entry.endH, entry.endM);
+    if (s === null || e === null) return null;
+    let diff = e - s;
+    if (diff <= 0) diff += 24 * 60;
+    return diff;
+  }
+
+  const clockModal = document.getElementById("clockModal");
+  const clockHourSel = document.getElementById("clockHourSel");
+  const clockMinSel = document.getElementById("clockMinSel");
+  const clockDigitalDisplay = document.getElementById("clockDigitalDisplay");
+  const clockModalLabel = document.getElementById("clockModalLabel");
+  const amBtn = document.getElementById("amBtn");
+  const pmBtn = document.getElementById("pmBtn");
+
+  for (let h12 = 1; h12 <= 12; h12++) {
+    const opt = document.createElement("option");
+    opt.value = String(h12);
+    opt.textContent = String(h12).padStart(2, "0");
+    clockHourSel.appendChild(opt);
+  }
+  for (let m = 0; m < 60; m++) {
+    const opt = document.createElement("option");
+    opt.value = String(m);
+    opt.textContent = String(m).padStart(2, "0");
+    clockMinSel.appendChild(opt);
+  }
+
+  let clockPeriod = "AM";
+  let activeClockTarget = null;
+
+  function syncClockDisplay() {
+    const hVal = String(Number(clockHourSel.value || 12)).padStart(2, "0");
+    const mVal = String(Number(clockMinSel.value || 0)).padStart(2, "0");
+    clockDigitalDisplay.textContent = `${hVal}:${mVal}`;
+    amBtn.classList.toggle("active", clockPeriod === "AM");
+    pmBtn.classList.toggle("active", clockPeriod === "PM");
+  }
+
+  function to24Hour(h12, period) {
+    const num = Number(h12);
+    if (period === "AM") return num === 12 ? 0 : num;
+    return num === 12 ? 12 : num + 12;
+  }
+
+  function from24Hour(h24) {
+    const num = Number(h24);
+    const period = num < 12 ? "AM" : "PM";
+    const h12 = num % 12 === 0 ? 12 : num % 12;
+    return { h12: String(h12), period };
+  }
+
+  function openClockPicker(day, field, currentH24, currentM) {
+    activeClockTarget = { day, field };
+    clockModalLabel.textContent = field === "start" ? `وقت الدخول — يوم ${day}` : `وقت الخروج — يوم ${day}`;
+    if (currentH24 !== "" && currentH24 != null && currentM !== "" && currentM != null) {
+      const conv = from24Hour(currentH24);
+      clockHourSel.value = conv.h12;
+      clockPeriod = conv.period;
+      clockMinSel.value = String(Number(currentM));
+    } else {
+      clockHourSel.value = field === "start" ? "9" : "5";
+      clockMinSel.value = "0";
+      clockPeriod = field === "start" ? "AM" : "PM";
+    }
+    syncClockDisplay();
+    clockModal.classList.add("open");
+  }
+
+  clockHourSel.addEventListener("change", syncClockDisplay);
+  clockMinSel.addEventListener("change", syncClockDisplay);
+  amBtn.addEventListener("click", () => { clockPeriod = "AM"; syncClockDisplay(); });
+  pmBtn.addEventListener("click", () => { clockPeriod = "PM"; syncClockDisplay(); });
+
+  document.getElementById("clockCancelBtn").addEventListener("click", () => {
+    clockModal.classList.remove("open");
+    activeClockTarget = null;
+  });
+
+  document.getElementById("clockClearBtn").addEventListener("click", () => {
+    if (!activeClockTarget) return;
+    const { day, field } = activeClockTarget;
+    const cur = loadMonthData();
+    const row = { ...(cur[day] || {}) };
+    if (field === "start") { row.startH = ""; row.startM = ""; }
+    else { row.endH = ""; row.endM = ""; }
+    cur[day] = row;
+    saveMonthData(cur);
+    clockModal.classList.remove("open");
+    activeClockTarget = null;
+    renderTable();
+  });
+
+  document.getElementById("clockSetBtn").addEventListener("click", () => {
+    if (!activeClockTarget) return;
+    const { day, field } = activeClockTarget;
+    const h24 = to24Hour(clockHourSel.value, clockPeriod);
+    const min = Number(clockMinSel.value);
+    const cur = loadMonthData();
+    const row = { ...(cur[day] || {}) };
+    if (field === "start") {
+      row.startH = String(h24);
+      row.startM = String(min);
+    } else {
+      row.endH = String(h24);
+      row.endM = String(min);
+    }
+    cur[day] = row;
+    saveMonthData(cur);
+    clockModal.classList.remove("open");
+    activeClockTarget = null;
+    renderTable();
+  });
+
+  function renderTimePillHtml(hStr, mStr) {
+    if (hStr === "" || mStr === "" || hStr == null || mStr == null) {
+      return `<span class="pill-part">س</span><span class="pill-colon">:</span><span class="pill-part">د</span>`;
+    }
+    const h24 = Number(hStr);
+    const min = Number(mStr);
+    const periodAr = h24 < 12 ? "ص" : "م";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `<span class="pill-part">${String(h12).padStart(2, "0")}</span><span class="pill-colon">:</span><span class="pill-part">${String(min).padStart(2, "0")} ${periodAr}</span>`;
+  }
+
+  function getStatsSummary() {
+    const data = loadMonthData();
+    let workedDays = 0;
+    let totalMins = 0;
+    Object.values(data).forEach(entry => {
+      const mins = calcNetMinutes(entry);
+      if (mins !== null && mins > 0) {
+        workedDays++;
+        totalMins += mins;
+      }
+    });
+    const rate = parseFloat(hourlyRateInput.value);
+    const withdrawn = parseFloat(withdrawInput.value) || 0;
+    const grossPay = (!isNaN(rate) && rate > 0) ? (totalMins / 60) * rate : null;
+    const remainingPay = grossPay !== null ? grossPay - withdrawn : null;
+    return { workedDays, totalMins, rate, withdrawn, grossPay, remainingPay };
+  }
+
+  function updateSummary() {
+    const { workedDays, totalMins, withdrawn, grossPay, remainingPay } = getStatsSummary();
+
+    document.getElementById("workedDaysVal").textContent = `${workedDays} يوم`;
+    document.getElementById("totalHoursVal").textContent = formatDuration(totalMins);
+    const avgMins = workedDays > 0 ? Math.round(totalMins / workedDays) : 0;
+    document.getElementById("avgDayVal").textContent = `متوسط اليوم: ${formatDuration(avgMins)}`;
+
+    if (grossPay !== null) {
+      document.getElementById("grossPaySub").textContent = `الإجمالي التقديري: ${grossPay.toFixed(2)} ج.م`;
+      document.getElementById("remainingPaySub").textContent = `المتبقي التقديري: ${remainingPay.toFixed(2)} ج.م`;
+    } else {
+      document.getElementById("grossPaySub").textContent = "الإجمالي التقديري: يُحسب عند إدخال قيمة الساعة";
+      document.getElementById("remainingPaySub").textContent = `المسحوب: ${withdrawn.toFixed(2)} ج.م`;
+    }
+  }
+
+  function renderTableHeader() {
+    const customThHtml = CUSTOM_COLS.map(c => `<th>${c.title}</th>`).join("");
+    daysHead.innerHTML = `
+      <tr>
+        <th>م</th>
+        <th>اليوم</th>
+        <th>التاريخ</th>
+        <th>وقت الدخول (س:د)</th>
+        <th>الخروج (س:د)</th>
+        <th>الصافي</th>
+        ${customThHtml}
+        <th>ملاحظات</th>
+        <th>مسح</th>
+      </tr>
+    `;
+  }
+
+  function renderTable() {
+    renderTableHeader();
+    employeeNameInput.value = localStorage.getItem(empKey()) || "";
+    hourlyRateInput.value = localStorage.getItem(rateKey()) || "";
+    withdrawInput.value = localStorage.getItem(withdrawKey()) || "";
+    monthNotesInput.value = localStorage.getItem(notesKey()) || "";
+
+    const year = Number(yearSelect.value);
+    const month = Number(monthSelect.value);
+    const daysCount = new Date(year, month + 1, 0).getDate();
+    const data = loadMonthData();
+    daysBody.innerHTML = "";
+
+    for (let d = 1; d <= daysCount; d++) {
+      const dt = new Date(year, month, d);
+      const dayName = ARABIC_DAYS[dt.getDay()];
+      const dateStr = `${String(d).padStart(2, "0")}/${String(month + 1).padStart(2, "0")}/${year}`;
+      const rowData = data[d] || { startH: "", startM: "", endH: "", endM: "", note: "", custom: {} };
+      const customObj = rowData.custom || {};
+      const netMins = calcNetMinutes(rowData);
+      const hasStart = rowData.startH !== "" && rowData.startM !== "" && rowData.startH != null && rowData.startM != null;
+      const hasEnd = rowData.endH !== "" && rowData.endM !== "" && rowData.endH != null && rowData.endM != null;
+
+      const customTdHtml = CUSTOM_COLS.map(c => `
+        <td><input type="text" class="custom-col-input" data-col="${c.id}" placeholder="${c.title}..." /></td>
+      `).join("");
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="idx-col">${d}</td>
+        <td class="day-col">${dayName}</td>
+        <td class="date-col">${dateStr}</td>
+        <td>
+          <button type="button" class="time-pill-btn ${hasStart ? "has-val" : ""}">
+            ${renderTimePillHtml(rowData.startH, rowData.startM)}
+          </button>
+        </td>
+        <td>
+          <button type="button" class="time-pill-btn ${hasEnd ? "has-val" : ""}">
+            ${renderTimePillHtml(rowData.endH, rowData.endM)}
+          </button>
+        </td>
+        <td><span class="net-badge ${netMins ? "active" : ""}" id="net_${d}">${netMins ? formatDuration(netMins) : "—"}</span></td>
+        ${customTdHtml}
+        <td><input type="text" class="row-note-input note-inp" placeholder="ملاحظة..." /></td>
+        <td><button type="button" class="del-btn" title="مسح الصف">✕</button></td>
+      `;
+      daysBody.appendChild(tr);
+
+      const [startBtn, endBtn] = tr.querySelectorAll(".time-pill-btn");
+      const noteInp = tr.querySelector(".note-inp");
+      noteInp.value = rowData.note || "";
+
+      tr.querySelectorAll(".custom-col-input").forEach(cInp => {
+        const colId = cInp.dataset.col;
+        cInp.value = customObj[colId] || "";
+        cInp.addEventListener("input", () => {
+          const cur = loadMonthData();
+          const prevRow = cur[d] || {};
+          const prevCustom = prevRow.custom || {};
+          cur[d] = {
+            ...prevRow,
+            custom: { ...prevCustom, [colId]: cInp.value }
+          };
+          saveMonthData(cur);
+        });
+      });
+
+      startBtn.addEventListener("click", () => {
+        const cur = loadMonthData()[d] || {};
+        openClockPicker(d, "start", cur.startH ?? "", cur.startM ?? "");
+      });
+
+      endBtn.addEventListener("click", () => {
+        const cur = loadMonthData()[d] || {};
+        openClockPicker(d, "end", cur.endH ?? "", cur.endM ?? "");
+      });
+
+      noteInp.addEventListener("input", () => {
+        const cur = loadMonthData();
+        cur[d] = { ...(cur[d] || {}), note: noteInp.value };
+        saveMonthData(cur);
+      });
+
+      tr.querySelector(".del-btn").addEventListener("click", () => {
+        const cur = loadMonthData();
+        delete cur[d];
+        saveMonthData(cur);
+        renderTable();
+      });
+    }
+
+    updateSummary();
+  }
+
+  document.getElementById("sendReportBtn").addEventListener("click", () => {
+    const empName = employeeNameInput.value.trim() || "غير محدد";
+    const mName = ARABIC_MONTHS[Number(monthSelect.value)];
+    const yName = yearSelect.value;
+    const { workedDays, totalMins, withdrawn, grossPay, remainingPay } = getStatsSummary();
+    const notes = monthNotesInput.value.trim();
+
+    let msg = `*تقرير ساعات العمل الشهري*\n`;
+    msg += `الاسم: ${empName}\n`;
+    msg += `الشهر: ${mName} ${yName}\n`;
+    msg += `أيام العمل: ${workedDays} يوم\n`;
+    msg += `إجمالي الساعات: ${formatDuration(totalMins)}\n`;
+    if (grossPay !== null) {
+      msg += `الإجمالي التقديري: ${grossPay.toFixed(2)} ج.م\n`;
+      msg += `المسحوب خلال الشهر: ${withdrawn.toFixed(2)} ج.م\n`;
+      msg += `المتبقي التقديري: ${remainingPay.toFixed(2)} ج.م\n`;
+    } else if (withdrawn > 0) {
+      msg += `المسحوب خلال الشهر: ${withdrawn.toFixed(2)} ج.م\n`;
+    }
+    if (notes) {
+      msg += `ملاحظات الشهر: ${notes}\n`;
+    }
+
+    const url = `https://wa.me/${DR_MOHAMED_WA}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  const complaintModal = document.getElementById("complaintModal");
+  const complaintText = document.getElementById("complaintText");
+
+  document.getElementById("openComplaintBtn").addEventListener("click", () => {
+    complaintModal.classList.add("open");
+    complaintText.focus();
+  });
+  document.getElementById("cancelComplaintBtn").addEventListener("click", () => {
+    complaintModal.classList.remove("open");
+  });
+  document.getElementById("sendComplaintBtn").addEventListener("click", () => {
+    const details = complaintText.value.trim();
+    if (!details) {
+      complaintText.focus();
+      return;
+    }
+    const empName = employeeNameInput.value.trim() || "مستخدم";
+    const msg = `*شكوى بخصوص التطبيق*\nالمرسل: ${empName}\nالتفاصيل:\n${details}`;
+    const url = `https://wa.me/${COMPLAINT_WA}?text=${encodeURIComponent(msg)}`;
+    complaintModal.classList.remove("open");
+    complaintText.value = "";
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  monthSelect.addEventListener("change", renderTable);
+  yearSelect.addEventListener("change", renderTable);
+  employeeNameInput.addEventListener("input", () => {
+    localStorage.setItem(empKey(), employeeNameInput.value);
+    if (activeUserKey) {
+      USERS = USERS.map(u => u.id === activeUserKey ? { ...u, name: employeeNameInput.value.trim() || u.name } : u);
+      saveUsers(USERS);
+      refreshUserDropdowns();
+    }
+  });
+  hourlyRateInput.addEventListener("input", () => {
+    localStorage.setItem(rateKey(), hourlyRateInput.value);
+    updateSummary();
+  });
+  withdrawInput.addEventListener("input", () => {
+    localStorage.setItem(withdrawKey(), withdrawInput.value);
+    updateSummary();
+  });
+  monthNotesInput.addEventListener("input", () => {
+    localStorage.setItem(notesKey(), monthNotesInput.value);
+  });
+  document.getElementById("clearMonthBtn").addEventListener("click", () => {
+    localStorage.removeItem(storageKey());
+    localStorage.removeItem(withdrawKey());
+    localStorage.removeItem(notesKey());
+    renderTable();
+  });
+
+  renderTable();
+</script>
+</body>
+</html>
