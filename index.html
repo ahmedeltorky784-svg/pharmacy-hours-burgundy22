@@ -636,6 +636,99 @@
   }
 </style>
 
+
+<script id="phWelcomeByNameAndForceReloginJS">
+(function() {
+  function forceReloginOnRefresh() {
+    try {
+      sessionStorage.clear();
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /(auth|login|session|user|staff|employee|current_user|logged|role|token|pass|pin)/i.test(k)) {
+          if (!/ph_del2_|salawat|schedule_audio|schedule_mode|sync_endpoint|sync_ts/i.test(k)) {
+            keysToRemove.push(k);
+          }
+        }
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+
+    Array.from(document.querySelectorAll("input[type='password']")).forEach(pwd => {
+      pwd.value = "";
+      const card = pwd.closest("form, section, div");
+      if (card) {
+        card.style.display = "";
+        card.style.visibility = "visible";
+      }
+    });
+  }
+
+  function extractSelectedEmployeeName() {
+    const selects = Array.from(document.querySelectorAll("select"));
+    for (const sel of selects) {
+      const val = (sel.value || "").trim();
+      const optText = (sel.selectedOptions && sel.selectedOptions[0] && sel.selectedOptions[0].textContent || "").trim();
+      const labelSource = optText || val;
+      if (labelSource && !/اختر|اختار|select|--|admin|أدمن|عام/i.test(labelSource)) {
+        const parts = labelSource.split(new RegExp("—|-|\\|"));
+        const cleanName = (parts.length > 1 ? parts.slice(1).join(" ") : labelSource).trim();
+        if (cleanName) return cleanName;
+      }
+    }
+
+    const nameInputs = Array.from(document.querySelectorAll("input[type='text']"));
+    for (const inp of nameInputs) {
+      const ph = (inp.getAttribute("placeholder") || "") + " " + (inp.getAttribute("name") || "") + " " + (inp.id || "");
+      if (/اسم|name|user|employee|staff|موظف|كابتن/i.test(ph) && inp.value && inp.value.trim()) {
+        return inp.value.trim();
+      }
+    }
+
+    const accountBadge = Array.from(document.querySelectorAll("div, span, p, small")).find(el => {
+      const t = (el.textContent || "").trim();
+      return (t.includes("الحساب:") || t.includes("وضع الأدمن")) && t.length < 80;
+    });
+    if (accountBadge) {
+      const match = accountBadge.textContent.match(/(?:الحساب:|عرض:)\s*[^—\-\n]+(?:—|-)\s*([^\n\)]+)/);
+      if (match && match[1]) return match[1].trim();
+    }
+
+    return "";
+  }
+
+  function personalizeSuccessToast() {
+    const empName = extractSelectedEmployeeName();
+    if (!empName) return;
+
+    Array.from(document.querySelectorAll("div, span, p")).forEach(el => {
+      if (el.children.length > 2) return;
+      const txt = (el.textContent || "").trim();
+      if (txt.includes("تم تسجيل الدخول بنجاح") && !txt.includes(empName)) {
+        el.textContent = "✅ تم تسجيل الدخول بنجاح — مرحباً " + empName;
+      }
+    });
+  }
+
+  forceReloginOnRefresh();
+
+  window.addEventListener("DOMContentLoaded", function() {
+    forceReloginOnRefresh();
+    setTimeout(forceReloginOnRefresh, 120);
+  });
+
+  document.addEventListener("click", function() {
+    setTimeout(personalizeSuccessToast, 40);
+    setTimeout(personalizeSuccessToast, 180);
+  }, { passive: true });
+
+  document.addEventListener("submit", function() {
+    setTimeout(personalizeSuccessToast, 50);
+    setTimeout(personalizeSuccessToast, 220);
+  }, true);
+})();
+</script>
+
 </head>
 <body>
 
