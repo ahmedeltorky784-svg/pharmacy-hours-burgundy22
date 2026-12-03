@@ -784,6 +784,16 @@
   }
 </style>
 
+
+<style id="phBurgundyLockInsideAdminCSS">
+  body:not(.ph-bg-admin-open-now) .ph-bg-native-admin-card,
+  body:not(.ph-bg-admin-open-now) [data-admin-only-card="1"],
+  body:not(.ph-bg-admin-open-now) [data-bg-admin-box="1"] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -3064,6 +3074,63 @@ window.addEventListener("DOMContentLoaded", () => {
     setInterval(checkPanelState, 300);
     document.addEventListener("click", function() {
       setTimeout(checkPanelState, 80);
+    });
+  });
+})();
+</script>
+
+
+<script id="phBurgundyLockInsideAdminJS">
+(function() {
+  var isOpen = false;
+
+  function findAdminContainer() {
+    var candidates = Array.from(document.querySelectorAll("div, section, aside"));
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.id === "phBurgundyMiniAudioPlayerCard") continue;
+      var txt = (el.innerText || el.textContent || "");
+      if (txt.indexOf("حفظ كل إعدادات الأدمن") !== -1 && txt.length < 3500) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function moveCardsIntoAdminContainer() {
+    var adminBox = findAdminContainer();
+    if (!adminBox) return;
+    var cards = document.querySelectorAll('.ph-bg-native-admin-card, [data-admin-only-card="1"], [data-bg-admin-box="1"]');
+    cards.forEach(function(card) {
+      if (card && card !== adminBox && !adminBox.contains(card) && !card.contains(adminBox)) {
+        adminBox.appendChild(card);
+      }
+    });
+  }
+
+  function updateAdminOpenState() {
+    moveCardsIntoAdminContainer();
+    var adminBox = findAdminContainer();
+    var openNow = false;
+    if (adminBox) {
+      var st = window.getComputedStyle(adminBox);
+      var r = adminBox.getBoundingClientRect();
+      openNow = (st.display !== "none" && st.visibility !== "hidden" && r.height > 60);
+    }
+    isOpen = openNow;
+    if (isOpen) {
+      document.body.classList.add("ph-bg-admin-open-now");
+    } else {
+      document.body.classList.remove("ph-bg-admin-open-now");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    updateAdminOpenState();
+    setInterval(updateAdminOpenState, 300);
+    document.addEventListener("click", function() {
+      setTimeout(updateAdminOpenState, 100);
     });
   });
 })();
