@@ -666,6 +666,111 @@
   }
 </style>
 
+
+<style id="phBurgundyAudioSuiteCSS">
+  #phBurgundyMiniAudioPlayerCard {
+    background: linear-gradient(145deg, #350712, #22030a);
+    color: #fff5f7;
+    border-radius: 22px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    text-align: right;
+    display: none;
+  }
+  #phBurgundyMiniAudioPlayerCard.has-audio {
+    display: block;
+  }
+  .ph-bg-mp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .ph-bg-mp-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .ph-bg-mp-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ph-bg-mp-sub {
+    font-size: 13px;
+    color: #e6b8c3;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .ph-bg-mp-playbtn {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 30%, #e11d48, #9f1239);
+    color: #ffffff;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(190, 18, 60, 0.45);
+  }
+  .ph-bg-mp-playbtn:active {
+    transform: scale(0.96);
+  }
+  .ph-bg-mp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .ph-bg-mp-time {
+    font-size: 13px;
+    color: #f3d2da;
+    font-weight: 700;
+    direction: ltr;
+    white-space: nowrap;
+  }
+  .ph-bg-mp-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: #52202c;
+    outline: none;
+    cursor: pointer;
+  }
+  .ph-bg-mp-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fb7185;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  #phBgSaveAudioChangesBtn {
+    background: #198754;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+
 </head>
 <body>
 
@@ -2635,6 +2740,270 @@ window.addEventListener("DOMContentLoaded", () => {
     setTimeout(applySyncCardVisibility, 100);
     setTimeout(applySyncCardVisibility, 300);
   }, true);
+})();
+</script>
+
+<div id="phBurgundyMiniAudioPlayerCard">
+  <div class="ph-bg-mp-top">
+    <div class="ph-bg-mp-info">
+      <div id="phBgMpTitle" class="ph-bg-mp-title">🎵 صوت المواعيد المخصص</div>
+      <div id="phBgMpSub" class="ph-bg-mp-sub">جاهزة للتشغيل مباشرة من الصفحة</div>
+    </div>
+    <button type="button" id="phBgMpToggleBtn" class="ph-bg-mp-playbtn" aria-label="تشغيل أو إيقاف">▶</button>
+  </div>
+  <div class="ph-bg-mp-bar-wrap">
+    <span id="phBgMpTime" class="ph-bg-mp-time">0:00 / 0:00</span>
+    <input type="range" id="phBgMpSlider" class="ph-bg-mp-slider" min="0" max="100" value="0" step="0.1">
+  </div>
+</div>
+
+
+<script id="phBurgundyAudioSuiteJS">
+(function() {
+  var K_SRC = "ph_bg_entry_audio_src_v1";
+  var K_NAME = "ph_bg_entry_audio_name_v1";
+  var K_MODE = "ph_bg_entry_audio_mode_v1";
+  var K_VER = "ph_bg_entry_audio_ver_v1";
+
+  var audio = new Audio();
+  var lastLoadedSrc = "";
+  var isSeeking = false;
+
+  function formatSec(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    var total = Math.floor(sec);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function findDaysAnchor() {
+    var byId = document.getElementById("daysCountText");
+    if (byId) {
+      var card = byId.closest(".card, .box, .panel, section, div");
+      if (card && card.parentElement) return card;
+    }
+    var nodes = Array.from(document.querySelectorAll("div, section, article"));
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.id === "phBurgundyMiniAudioPlayerCard" || el.contains(document.getElementById("phBurgundyMiniAudioPlayerCard"))) continue;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if (txt.indexOf("أيام العمل المسجلة") !== -1 && txt.length < 250) {
+        var hasSmaller = Array.from(el.querySelectorAll("div, section, article")).some(function(ch) {
+          return ch !== el && (ch.innerText || ch.textContent || "").indexOf("أيام العمل المسجلة") !== -1;
+        });
+        if (!hasSmaller) return el;
+      }
+    }
+    return null;
+  }
+
+  function placePlayerAboveDays() {
+    var card = document.getElementById("phBurgundyMiniAudioPlayerCard");
+    if (!card) return;
+    var target = findDaysAnchor();
+    if (target && target.parentElement) {
+      if (card.nextElementSibling !== target || card.parentElement !== target.parentElement) {
+        target.parentElement.insertBefore(card, target);
+      }
+    }
+  }
+
+  function syncPlayerFromStorage() {
+    var card = document.getElementById("phBurgundyMiniAudioPlayerCard");
+    var titleEl = document.getElementById("phBgMpTitle");
+    if (!card) return;
+
+    var src = "";
+    var name = "";
+    try {
+      src = localStorage.getItem(K_SRC) || localStorage.getItem("ph_del_entry_audio_src_v1") || "";
+      name = localStorage.getItem(K_NAME) || localStorage.getItem("ph_del_entry_audio_name_v1") || "";
+    } catch (e) {}
+
+    if (!src) {
+      card.classList.remove("has-audio");
+      card.style.display = "none";
+      audio.pause();
+      lastLoadedSrc = "";
+      return;
+    }
+
+    card.classList.add("has-audio");
+    card.style.display = "block";
+    if (titleEl) {
+      titleEl.textContent = name ? ("🎵 " + name) : "🎵 صوت المواعيد المخصص";
+    }
+
+    if (src !== lastLoadedSrc) {
+      lastLoadedSrc = src;
+      audio.src = src;
+      audio.load();
+    }
+  }
+
+  function findCancelAudioButton() {
+    var btns = Array.from(document.querySelectorAll("button"));
+    return btns.find(function(b) {
+      if (!b || b.id === "phBgSaveAudioChangesBtn") return false;
+      var t = (b.textContent || "").trim();
+      return t.indexOf("إلغاء الصوت") !== -1;
+    }) || null;
+  }
+
+  function saveAudioChangesForStaff() {
+    var cancelBtn = findCancelAudioButton();
+    var card = cancelBtn ? cancelBtn.closest(".card, div, section") : null;
+    var fileInp = card ? card.querySelector("input[type='file']") : document.querySelector("input[type='file'][accept*='audio']");
+    var modeSel = card ? card.querySelector("select") : null;
+    var modeVal = modeSel ? modeSel.value : "manual";
+
+    function finalize(fileName) {
+      var ver = String(Date.now());
+      try {
+        localStorage.setItem(K_MODE, modeVal);
+        if (fileName) localStorage.setItem(K_NAME, fileName);
+        localStorage.setItem(K_VER, ver);
+      } catch (e) {}
+
+      var statusEl = card ? Array.from(card.querySelectorAll("div, small, span")).find(function(el) {
+        return (el.textContent || "").indexOf("الحالة") !== -1;
+      }) : null;
+      if (statusEl) {
+        statusEl.textContent = "الحالة: تم حفظ التغيرات وتحديث الصوت عند الموظفين";
+      }
+
+      // إرسال سحابي لو في رابط مزامنة محفوظ
+      var syncUrl = "";
+      try {
+        syncUrl = localStorage.getItem("ph_del_suite_sync_url_v1") || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
+      } catch (e) {}
+
+      if (syncUrl && /^https?:\/\//i.test(syncUrl)) {
+        var payload = {};
+        try {
+          payload = {
+            updatedAt: Date.now(),
+            audioSrc: localStorage.getItem(K_SRC) || "",
+            audioName: localStorage.getItem(K_NAME) || "",
+            audioMode: modeVal,
+            audioVer: ver
+          };
+        } catch (e) {}
+        fetch(syncUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(function() {});
+      }
+
+      syncPlayerFromStorage();
+    }
+
+    var f = fileInp && fileInp.files && fileInp.files[0];
+    if (f) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          localStorage.setItem(K_SRC, ev.target.result);
+        } catch (e) {}
+        finalize(f.name);
+      };
+      reader.readAsDataURL(f);
+    } else {
+      var prevName = "";
+      try { prevName = localStorage.getItem(K_NAME) || ""; } catch (e) {}
+      finalize(prevName);
+    }
+  }
+
+  function ensureSaveAudioButtonNextToCancel() {
+    if (document.getElementById("phBgSaveAudioChangesBtn")) return;
+    var cancelBtn = findCancelAudioButton();
+    if (!cancelBtn || !cancelBtn.parentElement) return;
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.id = "phBgSaveAudioChangesBtn";
+    saveBtn.textContent = "حفظ التغيرات";
+    saveBtn.addEventListener("click", saveAudioChangesForStaff);
+    cancelBtn.insertAdjacentElement("afterend", saveBtn);
+  }
+
+  function bindPlayerControls() {
+    var btn = document.getElementById("phBgMpToggleBtn");
+    var slider = document.getElementById("phBgMpSlider");
+    var timeEl = document.getElementById("phBgMpTime");
+    var subEl = document.getElementById("phBgMpSub");
+
+    if (btn && !btn.dataset.b) {
+      btn.dataset.b = "1";
+      btn.addEventListener("click", function() {
+        syncPlayerFromStorage();
+        if (!audio.src) return;
+        if (audio.paused) {
+          audio.play().catch(function() {});
+        } else {
+          audio.pause();
+        }
+      });
+    }
+
+    if (slider && !slider.dataset.b) {
+      slider.dataset.b = "1";
+      slider.addEventListener("input", function() {
+        isSeeking = true;
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(slider.value) / 100) * audio.duration;
+        }
+      });
+      slider.addEventListener("change", function() {
+        isSeeking = false;
+      });
+    }
+
+    if (!audio.dataset.b) {
+      audio.dataset.b = "1";
+      audio.addEventListener("play", function() {
+        if (btn) btn.textContent = "❚❚";
+        if (subEl) subEl.textContent = "جاري التشغيل الآن...";
+      });
+      audio.addEventListener("pause", function() {
+        if (btn) btn.textContent = "▶";
+        if (subEl) subEl.textContent = "جاهزة للتشغيل مباشرة من الصفحة";
+      });
+      audio.addEventListener("ended", function() {
+        if (btn) btn.textContent = "▶";
+        if (slider) slider.value = "0";
+        if (subEl) subEl.textContent = "جاهزة للتشغيل مباشرة من الصفحة";
+      });
+      audio.addEventListener("timeupdate", function() {
+        if (timeEl) {
+          timeEl.textContent = formatSec(audio.currentTime) + " / " + formatSec(audio.duration);
+        }
+        if (!isSeeking && slider && isFinite(audio.duration) && audio.duration > 0) {
+          slider.value = String((audio.currentTime / audio.duration) * 100);
+        }
+      });
+      audio.addEventListener("loadedmetadata", function() {
+        if (timeEl) {
+          timeEl.textContent = formatSec(audio.currentTime) + " / " + formatSec(audio.duration);
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    bindPlayerControls();
+    placePlayerAboveDays();
+    ensureSaveAudioButtonNextToCancel();
+    syncPlayerFromStorage();
+    setInterval(function() {
+      placePlayerAboveDays();
+      ensureSaveAudioButtonNextToCancel();
+      syncPlayerFromStorage();
+    }, 550);
+  });
 })();
 </script>
 
