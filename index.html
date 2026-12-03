@@ -729,6 +729,181 @@
 })();
 </script>
 
+
+<script id="phGreenLoginBadgeJS">
+(function() {
+  var pickedName = "";
+  var badgeTimer = null;
+
+  function cleanStaffName(raw) {
+    if (!raw) return "";
+    var s = String(raw).trim();
+    if (!s || /^(--|اختر|اختار|select|--+|admin|أدمن|عام)/i.test(s)) return "";
+    var parts = s.split(new RegExp("\s*[—\-\|]\s*"));
+    if (parts.length > 1) {
+      return parts.slice(1).join(" ").trim() || parts[0].trim();
+    }
+    return s;
+  }
+
+  function detectEmployeeName() {
+    var selects = document.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var sel = selects[i];
+      var opt = sel.selectedOptions && sel.selectedOptions[0];
+      var text = (opt && opt.textContent) || sel.value || "";
+      var n = cleanStaffName(text);
+      if (n) {
+        pickedName = n;
+        return n;
+      }
+    }
+
+    var inputs = document.querySelectorAll("input[type='text'], input:not([type])");
+    for (var j = 0; j < inputs.length; j++) {
+      var inp = inputs[j];
+      if (inp.type === "password") continue;
+      var meta = ((inp.placeholder || "") + " " + (inp.name || "") + " " + (inp.id || "")).toLowerCase();
+      if (/اسم|name|user|employee|staff|موظف|كابتن/.test(meta) && inp.value && inp.value.trim()) {
+        var n2 = cleanStaffName(inp.value);
+        if (n2) {
+          pickedName = n2;
+          return n2;
+        }
+      }
+    }
+
+    return pickedName;
+  }
+
+  function showGreenBadge(name) {
+    var finalName = name || detectEmployeeName() || "الموظف";
+    var message = "✅ تم تسجيل الدخول بنجاح — مرحباً " + finalName;
+
+    var updatedExisting = false;
+    var all = document.querySelectorAll("div, span, p, strong, b");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.id === "phGreenSuccessToast") continue;
+      if (el.children && el.children.length > 2) continue;
+      var t = (el.textContent || "").trim();
+      if (t.indexOf("تم تسجيل الدخول") !== -1 || t.indexOf("تسجيل الدخول بنجاح") !== -1 || t.indexOf("مرحباً") === 0) {
+        el.textContent = message;
+        el.style.display = "block";
+        el.style.visibility = "visible";
+        el.style.opacity = "1";
+        el.style.background = "#16794c";
+        el.style.color = "#ffffff";
+        updatedExisting = true;
+      }
+    }
+
+    if (updatedExisting) return;
+
+    var toast = document.getElementById("phGreenSuccessToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "phGreenSuccessToast";
+      toast.style.cssText = [
+        "position:fixed",
+        "top:18px",
+        "left:50%",
+        "transform:translateX(-50%)",
+        "z-index:999999",
+        "background:linear-gradient(135deg,#198754,#115e3a)",
+        "color:#ffffff",
+        "padding:12px 20px",
+        "border-radius:14px",
+        "font-weight:800",
+        "font-size:15px",
+        "box-shadow:0 8px 24px rgba(0,0,0,0.35)",
+        "border:1px solid rgba(255,255,255,0.28)",
+        "text-align:center",
+        "max-width:90vw"
+      ].join(";");
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.style.display = "block";
+    toast.style.opacity = "1";
+
+    if (badgeTimer) clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(function() {
+      if (toast) toast.style.display = "none";
+    }, 3500);
+  }
+
+  function wipeSavedSessionOnLoad() {
+    try {
+      sessionStorage.clear();
+      var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (/ph_del2_|salawat|schedule_audio|schedule_mode|sync_endpoint|sync_ts/i.test(k)) continue;
+        if (/(auth|login|session|user|staff|employee|current|logged|role|token|pass|pin|shift)/i.test(k)) {
+          keysToRemove.push(k);
+        }
+      }
+      for (var j = 0; j < keysToRemove.length; j++) {
+        localStorage.removeItem(keysToRemove[j]);
+      }
+    } catch (e) {}
+
+    var pwds = document.querySelectorAll("input[type='password']");
+    for (var k = 0; k < pwds.length; k++) {
+      pwds[k].value = "";
+      var box = pwds[k].closest("form, section, .card, .login-box, .auth-box") || pwds[k].parentElement;
+      if (box) {
+        box.style.display = "";
+        box.style.visibility = "visible";
+        box.style.opacity = "1";
+      }
+    }
+  }
+
+  function isLoginSubmitAction(target) {
+    if (!target) return false;
+    var btn = target.closest ? target.closest("button, input[type='submit'], a") : null;
+    if (btn) {
+      var btxt = ((btn.textContent || "") + " " + (btn.value || "")).trim();
+      if (/دخول|تسجيل|login|enter|sign\s*in/i.test(btxt)) return true;
+    }
+    var pwd = document.querySelector("input[type='password']");
+    if (pwd && (document.activeElement === pwd || (pwd.value && pwd.value.length > 0)) && target.tagName === "BUTTON") {
+      return true;
+    }
+    return false;
+  }
+
+  wipeSavedSessionOnLoad();
+
+  document.addEventListener("DOMContentLoaded", function() {
+    wipeSavedSessionOnLoad();
+    setTimeout(wipeSavedSessionOnLoad, 150);
+  });
+
+  document.addEventListener("change", function() {
+    detectEmployeeName();
+  }, true);
+
+  document.addEventListener("click", function(e) {
+    var name = detectEmployeeName();
+    if (isLoginSubmitAction(e.target)) {
+      setTimeout(function() { showGreenBadge(name); }, 80);
+      setTimeout(function() { showGreenBadge(name); }, 300);
+    }
+  }, true);
+
+  document.addEventListener("submit", function() {
+    var name = detectEmployeeName();
+    setTimeout(function() { showGreenBadge(name); }, 80);
+    setTimeout(function() { showGreenBadge(name); }, 300);
+  }, true);
+})();
+</script>
+
 </head>
 <body>
 
