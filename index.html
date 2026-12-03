@@ -643,20 +643,31 @@
 
 
 
-<style id="phStrictAdminOnlyCardsCSS">
-  .ph-extra-admin-only,
-  #phDeliveryExtraCards,
-  #phHoursExtraCards,
-  [data-ph-admin-card="1"] {
+
+
+
+<style id="phHardAdminOnlyLockCSS">
+  body:not(.ph-admin-panel-open) .ph-locked-admin-card,
+  body:not(.ph-admin-panel-open) [data-ph-locked-admin="1"] {
     display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
   }
-  body.ph-inside-admin-modal .ph-extra-admin-only,
-  body.ph-inside-admin-modal #phDeliveryExtraCards,
-  body.ph-inside-admin-modal #phHoursExtraCards,
-  body.ph-inside-admin-modal [data-ph-admin-card="1"] {
-    display: flex !important;
-    flex-direction: column;
-    gap: 12px;
+  body.ph-admin-panel-open .ph-locked-admin-card,
+  body.ph-admin-panel-open [data-ph-locked-admin="1"] {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
   }
 </style>
 
@@ -2415,122 +2426,107 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<script id="phStrictAdminOnlyCardsJS">
+
+
+
+<script id="phHardAdminOnlyLockJS">
 (function() {
   var pickedName = "";
   var badgeTimer = null;
 
-  function isVisible(el) {
-    if (!el) return false;
-    var cur = el;
-    while (cur && cur !== document.documentElement) {
-      var st = window.getComputedStyle(cur);
-      if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity || "1") === 0) {
-        return false;
-      }
-      cur = cur.parentElement;
-    }
-    var r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
+  function matchesSyncOrExtraCard(text) {
+    if (!text) return false;
+    var t = text.replace(/\s+/g, " ").trim();
+    if (t.length > 1600) return false;
+    return (
+      t.indexOf("مزامنة") !== -1 ||
+      t.indexOf("ربط المزامنة") !== -1 ||
+      t.indexOf("إرسال التحديث") !== -1 ||
+      t.indexOf("تحديث الآن") !== -1 ||
+      /sync/i.test(t) && (t.indexOf("موظف") !== -1 || t.indexOf("حفظ") !== -1 || t.indexOf("رابط") !== -1)
+    );
   }
 
-  function isLoginScreenActive() {
-    if (document.querySelector("input[type='password']")) return true;
-    var txt = (document.body && document.body.innerText) || "";
-    return txt.indexOf("تسجيل الدخول للسجل") !== -1 && txt.indexOf("اختر الاسم أو الأدمن") !== -1;
-  }
-
-  function findOpenAdminContainer() {
-    if (isLoginScreenActive()) return null;
-    var candidates = Array.from(document.querySelectorAll("div, section, aside, dialog"));
-    var matches = candidates.filter(function(el) {
-      if (!el || !el.textContent) return false;
-      if (el.querySelector("input[type='password']")) return false;
-      var t = el.textContent;
-      if (t.indexOf("لوحة تحكم الأدمن الكاملة") === -1 && t.indexOf("لوحة الأدمن") === -1) return false;
-      if (t.indexOf("سجل ساعات العمل") !== -1 && t.indexOf("سجل ساعات عمل الديليفري") === -1 && el.scrollHeight > 1400) {
-        return false;
-      }
-      var r = el.getBoundingClientRect();
-      return isVisible(el) && r.height > 80 && r.height < 5000;
-    });
-    matches.sort(function(a, b) {
-      return a.getBoundingClientRect().height - b.getBoundingClientRect().height;
-    });
-    return matches[0] || null;
-  }
-
-  function tagAndDeduplicateExtraCards() {
-    var allBoxes = Array.from(document.querySelectorAll("div, section, article"));
-    var syncCards = [];
-
-    for (var i = 0; i < allBoxes.length; i++) {
-      var box = allBoxes[i];
-      if (!box || box === document.body || box === document.documentElement) continue;
-      if (box.id === "phGreenSuccessToast") continue;
-      var txt = (box.textContent || "").trim();
-      var isSyncCard =
-        txt.indexOf("مزامنة التغييرات عند الموظفين تلقائياً") !== -1 ||
-        txt.indexOf("حفظ ربط المزامنة") !== -1 ||
-        txt.indexOf("إرسال التحديث الآن") !== -1;
-
-      if (isSyncCard) {
-        // اختيار أصغر حاوية مستقلة للكارت لتجنب إخفاء الصفحة بالكامل
-        var hasNestedSync = Array.from(box.querySelectorAll("div, section, article")).some(function(child) {
-          var ct = (child.textContent || "").trim();
-          return child !== box && (
-            ct.indexOf("مزامنة التغييرات عند الموظفين تلقائياً") !== -1 ||
-            ct.indexOf("حفظ ربط المزامنة") !== -1
-          );
-        });
-        if (!hasNestedSync) {
-          box.setAttribute("data-ph-admin-card", "1");
-          box.classList.add("ph-extra-admin-only");
-          syncCards.push(box);
+  function isAdminModalCurrentlyOpen() {
+    var nodes = Array.from(document.querySelectorAll("div, section, aside, dialog, [role='dialog']"));
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.getAttribute("data-ph-locked-admin") === "1") continue;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if (!txt) continue;
+      if (txt.indexOf("لوحة تحكم الأدمن") !== -1 || txt.indexOf("إدارة الموظفين") !== -1 || txt.indexOf("إضافة موظف") !== -1) {
+        var st = window.getComputedStyle(el);
+        var r = el.getBoundingClientRect();
+        if (st.display !== "none" && st.visibility !== "hidden" && parseFloat(st.opacity || "1") > 0.05 && r.height > 120) {
+          return el;
         }
       }
     }
-
-    // إخفاء أي نسخة مكررة زائدة من كروت المزامنة
-    var seenKeys = {};
-    for (var j = 0; j < syncCards.length; j++) {
-      var c = syncCards[j];
-      var key = (c.textContent || "").replace(/\s+/g, " ").trim().slice(0, 70);
-      if (seenKeys[key]) {
-        c.remove();
-      } else {
-        seenKeys[key] = true;
-      }
-    }
+    return null;
   }
 
-  function syncAdminCardsPlacement() {
-    tagAndDeduplicateExtraCards();
+  function lockExtraCardsToAdminPanel() {
+    var all = Array.from(document.querySelectorAll("div, section, article, form"));
+    var leafCards = [];
 
-    var cards = Array.from(document.querySelectorAll("[data-ph-admin-card='1'], #phDeliveryExtraCards, #phHoursExtraCards"));
-    if (isLoginScreenActive()) {
-      document.body.classList.remove("ph-inside-admin-modal");
-      cards.forEach(function(c) { c.style.setProperty("display", "none", "important"); });
-      return;
-    }
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.id === "phGreenSuccessToast") continue;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if (!matchesSyncOrExtraCard(txt)) continue;
 
-    var adminBox = findOpenAdminContainer();
-    if (!adminBox) {
-      document.body.classList.remove("ph-inside-admin-modal");
-      cards.forEach(function(c) { c.style.setProperty("display", "none", "important"); });
-      return;
-    }
+      var hasMatchingChild = Array.from(el.querySelectorAll("div, section, article, form")).some(function(child) {
+        if (child === el) return false;
+        var ctxt = (child.innerText || child.textContent || "").trim();
+        return matchesSyncOrExtraCard(ctxt);
+      });
 
-    document.body.classList.add("ph-inside-admin-modal");
-    cards.forEach(function(c) {
-      if (c.parentElement !== adminBox && !adminBox.contains(c)) {
-        adminBox.appendChild(c);
+      if (!hasMatchingChild) {
+        el.setAttribute("data-ph-locked-admin", "1");
+        el.classList.add("ph-locked-admin-card");
+        leafCards.push(el);
       }
-      c.style.setProperty("display", "block", "important");
-      c.style.width = "100%";
-      c.style.maxWidth = "100%";
-      c.style.boxSizing = "border-box";
-    });
+    }
+
+    // حذف أي نسخة مكررة بنفس المحتوى
+    var seen = {};
+    for (var j = 0; j < leafCards.length; j++) {
+      var card = leafCards[j];
+      var sig = (card.innerText || card.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      if (seen[sig]) {
+        card.remove();
+      } else {
+        seen[sig] = true;
+      }
+    }
+
+    var adminPanel = isAdminModalCurrentlyOpen();
+    var finalCards = Array.from(document.querySelectorAll("[data-ph-locked-admin='1']"));
+
+    if (!adminPanel) {
+      document.body.classList.remove("ph-admin-panel-open");
+      finalCards.forEach(function(c) {
+        c.style.setProperty("display", "none", "important");
+        c.style.setProperty("visibility", "hidden", "important");
+        c.style.setProperty("height", "0px", "important");
+        c.style.setProperty("overflow", "hidden", "important");
+      });
+    } else {
+      document.body.classList.add("ph-admin-panel-open");
+      finalCards.forEach(function(c) {
+        if (c.parentElement !== adminPanel && !adminPanel.contains(c)) {
+          adminPanel.appendChild(c);
+        }
+        c.style.setProperty("display", "block", "important");
+        c.style.setProperty("visibility", "visible", "important");
+        c.style.setProperty("height", "auto", "important");
+        c.style.setProperty("overflow", "visible", "important");
+        c.style.setProperty("width", "100%", "important");
+        c.style.setProperty("max-width", "100%", "important");
+      });
+    }
   }
 
   function cleanStaffName(raw) {
@@ -2650,13 +2646,25 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("DOMContentLoaded", function() {
     wipeSavedSessionOnLoad();
-    syncAdminCardsPlacement();
-    setTimeout(syncAdminCardsPlacement, 150);
+    lockExtraCardsToAdminPanel();
+    setTimeout(lockExtraCardsToAdminPanel, 150);
+    setTimeout(lockExtraCardsToAdminPanel, 500);
   });
+
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(function() {
+      lockExtraCardsToAdminPanel();
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+      if (document.body) {
+        obs.observe(document.body, { childList: true, subtree: true });
+      }
+    });
+  }
 
   document.addEventListener("change", function() {
     detectEmployeeName();
-    setTimeout(syncAdminCardsPlacement, 60);
+    setTimeout(lockExtraCardsToAdminPanel, 60);
   }, true);
 
   document.addEventListener("click", function(e) {
@@ -2665,14 +2673,15 @@ window.addEventListener("DOMContentLoaded", () => {
       setTimeout(function() { showGreenBadge(name); }, 80);
       setTimeout(function() { showGreenBadge(name); }, 300);
     }
-    setTimeout(syncAdminCardsPlacement, 80);
-    setTimeout(syncAdminCardsPlacement, 260);
+    setTimeout(lockExtraCardsToAdminPanel, 60);
+    setTimeout(lockExtraCardsToAdminPanel, 220);
+    setTimeout(lockExtraCardsToAdminPanel, 500);
   }, true);
 
   document.addEventListener("submit", function() {
     var name = detectEmployeeName();
     setTimeout(function() { showGreenBadge(name); }, 80);
-    setTimeout(function() { syncAdminCardsPlacement(); }, 160);
+    setTimeout(function() { lockExtraCardsToAdminPanel(); }, 180);
   }, true);
 })();
 </script>
