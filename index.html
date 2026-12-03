@@ -779,6 +779,13 @@
   }
 </style>
 
+
+<style id="phBurgundyForceHideAdminCSS">
+  body:not(.ph-bg-admin-panel-open) [data-bg-admin-box="1"] {
+    display: none !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -3087,6 +3094,102 @@ window.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("DOMContentLoaded", function() {
     syncAdminVisibility();
     setInterval(syncAdminVisibility, 350);
+  });
+})();
+</script>
+
+
+<script id="phBurgundyForceHideAdminJS">
+(function() {
+  var KEYWORDS = [
+    "إضافة ذكر / صورة للصلاة على النبي",
+    "مزامنة التغييرات عند الموظفين",
+    "إضافة صوت وقت كتابة المواعيد",
+    "إعدادات التطبيق والواتساب",
+    "حفظ كل إعدادات الأدمن"
+  ];
+
+  var adminPanelOpen = false;
+
+  function findNearestCard(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur.id === "phBurgundyMiniAudioPlayerCard") return null;
+      var txt = (cur.textContent || "").trim();
+      var st = window.getComputedStyle(cur);
+      if (txt.length > 0 && txt.length < 1600 && (cur.classList.contains("card") || st.borderRadius !== "0px" || cur.tagName === "SECTION")) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return el.parentElement;
+  }
+
+  function tagAdminBoxes() {
+    var all = Array.from(document.querySelectorAll("div, h1, h2, h3, h4, label, p, span"));
+    all.forEach(function(el) {
+      if (!el || el === document.body || el === document.documentElement) return;
+      if (el.closest("#phBurgundyMiniAudioPlayerCard")) return;
+      var t = (el.textContent || "").trim();
+      if (!t || t.length > 140) return;
+      if (KEYWORDS.some(function(k) { return t.indexOf(k) !== -1; })) {
+        var box = findNearestCard(el);
+        if (box && box !== document.body && box !== document.documentElement && box.id !== "phBurgundyMiniAudioPlayerCard") {
+          box.setAttribute("data-bg-admin-box", "1");
+        }
+      }
+    });
+  }
+
+  function applyVisibility() {
+    tagAdminBoxes();
+    if (adminPanelOpen) {
+      document.body.classList.add("ph-bg-admin-panel-open");
+    } else {
+      document.body.classList.remove("ph-bg-admin-panel-open");
+    }
+
+    var boxes = document.querySelectorAll('[data-bg-admin-box="1"]');
+    boxes.forEach(function(b) {
+      if (adminPanelOpen) {
+        b.style.removeProperty("display");
+      } else {
+        b.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  function hookToggleButton() {
+    var btn = document.getElementById("toggleAdminBtn");
+    if (btn && !btn.dataset.bgHooked) {
+      btn.dataset.bgHooked = "1";
+      btn.addEventListener("click", function() {
+        setTimeout(function() {
+          // لو ظهر عنصر كلمة مرور أو إعدادات أدمن ظاهرة نعتبر اللوحة مفتوحة، وإلا نبدّل الحالة
+          var passVisible = Array.from(document.querySelectorAll("input[type='password'], #cfgAdminPass")).some(function(inp) {
+            var r = inp.getBoundingClientRect();
+            var s = window.getComputedStyle(inp);
+            return s.display !== "none" && r.height > 0;
+          });
+          if (passVisible) {
+            adminPanelOpen = true;
+          } else {
+            adminPanelOpen = !adminPanelOpen;
+          }
+          applyVisibility();
+        }, 120);
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    adminPanelOpen = false;
+    hookToggleButton();
+    applyVisibility();
+    setInterval(function() {
+      hookToggleButton();
+      applyVisibility();
+    }, 400);
   });
 })();
 </script>
