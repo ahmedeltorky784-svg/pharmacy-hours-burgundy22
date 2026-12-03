@@ -772,16 +772,14 @@
 </style>
 
 
-<style id="phBurgundyStrictAdminHideCSS">
-  /* إخفاء كروت إدارة الأدمن إلا عند فتح لوحة الأدمن فعلياً */
-  body:not(.ph-bg-admin-active) [data-admin-only-card="1"] {
-    display: none !important;
-  }
-</style>
 
 
-<style id="phBurgundyForceHideAdminCSS">
-  body:not(.ph-bg-admin-panel-open) [data-bg-admin-box="1"] {
+
+
+
+
+<style id="phBurgundyCleanNativeHideCSS">
+  body:not(.ph-bg-panel-visible) .ph-bg-native-admin-card {
     display: none !important;
   }
 </style>
@@ -1867,6 +1865,7 @@
 
 
 
+<div class="ph-bg-native-admin-card">
 <!-- SCHEDULE_TIME_SOUND_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">⏱️ إضافة صوت وقت كتابة المواعيد</div>
@@ -1917,7 +1916,9 @@
   </div>
 </div>
 <!-- SALAWAT_ADMIN_CARD_END -->
+</div>
 
+<div class="ph-bg-native-admin-card">
 <!-- LIVE_SYNC_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
@@ -1926,6 +1927,8 @@
   </div>
   <div style="margin-bottom:10px;">
     <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+</div>
+</div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" onclick="phSaveSyncEndpoint()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ وربط المزامنة</button>
@@ -2322,6 +2325,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+<div class="ph-bg-native-admin-card">
 <!-- LIVE_SYNC_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
@@ -2330,6 +2334,8 @@ window.addEventListener("DOMContentLoaded", () => {
   </div>
   <div style="margin-bottom:10px;">
     <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+</div>
+</div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" onclick="phSaveSyncEndpoint()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ وربط المزامنة</button>
@@ -3023,173 +3029,42 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<script id="phBurgundyStrictAdminHideJS">
-(function() {
-  var ADMIN_KEYWORDS = [
-    "إضافة ذكر / صورة للصلاة على النبي",
-    "مزامنة التغييرات عند الموظفين",
-    "إضافة صوت وقت كتابة المواعيد",
-    "إعدادات التطبيق والواتساب",
-    "حفظ كل إعدادات الأدمن"
-  ];
 
-  function isAdminPanelActuallyOpen() {
-    var nodes = Array.from(document.querySelectorAll("div, section, aside, dialog, [role='dialog']"));
-    return nodes.some(function(el) {
-      if (!el || el === document.body || el === document.documentElement) return false;
-      var txt = (el.innerText || el.textContent || "");
-      if (txt.indexOf("لوحة الأدمن") === -1 && txt.indexOf("حفظ كل إعدادات الأدمن") === -1) return false;
-      var st = window.getComputedStyle(el);
+
+
+
+
+
+<script id="phBurgundyCleanNativeHideJS">
+(function() {
+  var panelOpen = false;
+
+  function checkPanelState() {
+    var salawatInput = document.getElementById("phSalawatText");
+    var syncInput = document.getElementById("phSyncEndpointInput");
+    var adminPass = document.getElementById("cfgAdminPass");
+
+    var anyVisible = [salawatInput, syncInput, adminPass].some(function(el) {
+      if (!el) return false;
       var r = el.getBoundingClientRect();
-      return st.display !== "none" && st.visibility !== "hidden" && r.height > 120;
+      var s = window.getComputedStyle(el);
+      return s.display !== "none" && s.visibility !== "hidden" && r.height > 0;
     });
-  }
 
-  function markAdminCards() {
-    var cards = Array.from(document.querySelectorAll(".card, div, section"));
-    cards.forEach(function(el) {
-      if (!el || el === document.body || el === document.documentElement) return;
-      if (el.id === "phBurgundyMiniAudioPlayerCard") return;
-      var txt = (el.textContent || "").trim();
-      if (txt.length > 1800) return;
-
-      var matched = ADMIN_KEYWORDS.some(function(kw) {
-        return txt.indexOf(kw) !== -1;
-      });
-
-      if (matched) {
-        var hasSmallerMatch = Array.from(el.querySelectorAll(".card, div, section")).some(function(ch) {
-          if (ch === el) return false;
-          var cTxt = (ch.textContent || "").trim();
-          return cTxt.length < 1800 && ADMIN_KEYWORDS.some(function(kw) {
-            return cTxt.indexOf(kw) !== -1;
-          });
-        });
-        if (!hasSmallerMatch) {
-          el.setAttribute("data-admin-only-card", "1");
-        }
-      }
-    });
-  }
-
-  function syncAdminVisibility() {
-    markAdminCards();
-    var open = isAdminPanelActuallyOpen();
-    if (open) {
-      document.body.classList.add("ph-bg-admin-active");
+    panelOpen = anyVisible;
+    if (panelOpen) {
+      document.body.classList.add("ph-bg-panel-visible");
     } else {
-      document.body.classList.remove("ph-bg-admin-active");
-    }
-
-    var marked = document.querySelectorAll('[data-admin-only-card="1"]');
-    marked.forEach(function(el) {
-      if (open) {
-        el.style.removeProperty("display");
-      } else {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    syncAdminVisibility();
-    setInterval(syncAdminVisibility, 350);
-  });
-})();
-</script>
-
-
-<script id="phBurgundyForceHideAdminJS">
-(function() {
-  var KEYWORDS = [
-    "إضافة ذكر / صورة للصلاة على النبي",
-    "مزامنة التغييرات عند الموظفين",
-    "إضافة صوت وقت كتابة المواعيد",
-    "إعدادات التطبيق والواتساب",
-    "حفظ كل إعدادات الأدمن"
-  ];
-
-  var adminPanelOpen = false;
-
-  function findNearestCard(el) {
-    var cur = el;
-    while (cur && cur !== document.body && cur !== document.documentElement) {
-      if (cur.id === "phBurgundyMiniAudioPlayerCard") return null;
-      var txt = (cur.textContent || "").trim();
-      var st = window.getComputedStyle(cur);
-      if (txt.length > 0 && txt.length < 1600 && (cur.classList.contains("card") || st.borderRadius !== "0px" || cur.tagName === "SECTION")) {
-        return cur;
-      }
-      cur = cur.parentElement;
-    }
-    return el.parentElement;
-  }
-
-  function tagAdminBoxes() {
-    var all = Array.from(document.querySelectorAll("div, h1, h2, h3, h4, label, p, span"));
-    all.forEach(function(el) {
-      if (!el || el === document.body || el === document.documentElement) return;
-      if (el.closest("#phBurgundyMiniAudioPlayerCard")) return;
-      var t = (el.textContent || "").trim();
-      if (!t || t.length > 140) return;
-      if (KEYWORDS.some(function(k) { return t.indexOf(k) !== -1; })) {
-        var box = findNearestCard(el);
-        if (box && box !== document.body && box !== document.documentElement && box.id !== "phBurgundyMiniAudioPlayerCard") {
-          box.setAttribute("data-bg-admin-box", "1");
-        }
-      }
-    });
-  }
-
-  function applyVisibility() {
-    tagAdminBoxes();
-    if (adminPanelOpen) {
-      document.body.classList.add("ph-bg-admin-panel-open");
-    } else {
-      document.body.classList.remove("ph-bg-admin-panel-open");
-    }
-
-    var boxes = document.querySelectorAll('[data-bg-admin-box="1"]');
-    boxes.forEach(function(b) {
-      if (adminPanelOpen) {
-        b.style.removeProperty("display");
-      } else {
-        b.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  function hookToggleButton() {
-    var btn = document.getElementById("toggleAdminBtn");
-    if (btn && !btn.dataset.bgHooked) {
-      btn.dataset.bgHooked = "1";
-      btn.addEventListener("click", function() {
-        setTimeout(function() {
-          // لو ظهر عنصر كلمة مرور أو إعدادات أدمن ظاهرة نعتبر اللوحة مفتوحة، وإلا نبدّل الحالة
-          var passVisible = Array.from(document.querySelectorAll("input[type='password'], #cfgAdminPass")).some(function(inp) {
-            var r = inp.getBoundingClientRect();
-            var s = window.getComputedStyle(inp);
-            return s.display !== "none" && r.height > 0;
-          });
-          if (passVisible) {
-            adminPanelOpen = true;
-          } else {
-            adminPanelOpen = !adminPanelOpen;
-          }
-          applyVisibility();
-        }, 120);
-      });
+      document.body.classList.remove("ph-bg-panel-visible");
     }
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    adminPanelOpen = false;
-    hookToggleButton();
-    applyVisibility();
-    setInterval(function() {
-      hookToggleButton();
-      applyVisibility();
-    }, 400);
+    checkPanelState();
+    setInterval(checkPanelState, 300);
+    document.addEventListener("click", function() {
+      setTimeout(checkPanelState, 80);
+    });
   });
 })();
 </script>
