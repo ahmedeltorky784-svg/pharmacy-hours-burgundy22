@@ -1857,5 +1857,47 @@ window.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<script id="showExtraBoxOnlyInAdminJS">
+(function() {
+  const box = document.getElementById("phExtraAdminBox");
+  if (!box) return;
+
+  function isAdminActive() {
+    // التحقق من وجود عناصر لوحة الأدمن الظاهرة أو تفعيل وضع الأدمن
+    const fullPanel = document.getElementById("phFullAdminPanel");
+    if (fullPanel && window.getComputedStyle(fullPanel).display !== "none") return true;
+
+    const candidates = Array.from(document.querySelectorAll("div, section, aside, form"));
+    return candidates.some(el => {
+      if (el === box || el.contains(box) || box.contains(el)) return false;
+      const txt = (el.textContent || "");
+      const hasAdminHeading = txt.includes("تحكم الأدمن الكامل") || txt.includes("لوحة تحكم الأدمن");
+      if (!hasAdminHeading) return false;
+      const rect = el.getBoundingClientRect();
+      const st = window.getComputedStyle(el);
+      return st.display !== "none" && st.visibility !== "hidden" && rect.height > 80;
+    });
+  }
+
+  function syncVisibility() {
+    const active = isAdminActive();
+    box.style.display = active ? "block" : "none";
+  }
+
+  // إخفاء افتراضي في البداية حتى يتم فتح لوحة الأدمن
+  box.style.display = "none";
+  syncVisibility();
+
+  document.addEventListener("click", () => {
+    setTimeout(syncVisibility, 50);
+    setTimeout(syncVisibility, 250);
+  });
+
+  const mo = new MutationObserver(syncVisibility);
+  mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+})();
+</script>
+
 </body>
 </html>
