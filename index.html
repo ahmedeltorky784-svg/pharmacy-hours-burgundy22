@@ -788,7 +788,8 @@
 
 <style id="phBurgundyStaffRoleHideCSS">body.ph-bg-staff-mode .ph-bg-admin-cards-only,body.ph-bg-staff-mode [id*="AdminCard"],body.ph-bg-staff-mode [id*="SalawatAdmin"],body.ph-bg-staff-mode [id*="LiveSyncCard"]{display:none !important;}</style>
 
-<style id="phBurgundyBottomAdminHideCSS">body.ph-bg-staff-mode .ph-bg-bottom-admin-only{display:none !important;}</style>
+
+<style id="phBurgundyBottomAdminHideCSS">body.ph-bg-staff-mode .ph-bg-force-hide-card{display:none !important;}</style>
 </head>
 <body>
 
@@ -3062,8 +3063,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
 <script id="phBurgundyStaffRoleHideJS">(function(){function isAdminSession(){var sel=document.querySelector("select");if(sel&&sel.value&&sel.value.indexOf("الأدمن")!==-1)return true;var txt=(document.body.innerText||"");if(txt.indexOf("حفظ كل إعدادات الأدمن")!==-1){var pass=document.getElementById("cfgAdminPass");if(pass&&pass.offsetParent!==null)return true;}return Array.from(document.querySelectorAll("button")).some(function(b){return(b.textContent||"").indexOf("خروج")!==-1&&b.offsetParent!==null;});}function applyRoleVisibility(){document.body.classList.toggle("ph-bg-staff-mode",!isAdminSession());}document.addEventListener("DOMContentLoaded",function(){applyRoleVisibility();setInterval(applyRoleVisibility,400);document.addEventListener("change",function(){setTimeout(applyRoleVisibility,50);});document.addEventListener("click",function(){setTimeout(applyRoleVisibility,100);});});})();</script>
 
+
 <script id="phBurgundyBottomAdminHideJS">(function(){
-var targets = [
+var keys = [
   "إضافة / تغيير صوت الدخول الصحيح",
   "إضافة عواميد جديدة للسجل",
   "إعدادات التطبيق والواتساب",
@@ -3072,45 +3074,62 @@ var targets = [
   "إرسال التحديث الآن",
   "استعادة الافتراضي"
 ];
-function isAdminNow(){
+function isAdminSession(){
   var sel = document.querySelector("select");
   if (sel && sel.value && sel.value.indexOf("الأدمن") !== -1) return true;
   var btns = Array.from(document.querySelectorAll("button"));
-  if (btns.some(function(b){ return (b.textContent || "").indexOf("خروج") !== -1 && b.offsetParent !== null; })) return true;
+  if (btns.some(function(b){
+    var t = (b.textContent || "").trim();
+    return (t.indexOf("خروج") !== -1 || t.indexOf("تسجيل خروج") !== -1) && b.offsetParent !== null;
+  })) return true;
   var pass = document.getElementById("cfgAdminPass");
   if (pass && pass.offsetParent !== null) return true;
   return false;
 }
-function markBottomAdminCards(){
-  var all = Array.from(document.querySelectorAll("div, section, article, form, fieldset, p, h1, h2, h3, h4, label, button"));
-  all.forEach(function(el){
-    var txt = (el.textContent || "").trim();
-    if (!txt) return;
-    var matched = targets.some(function(t){ return txt.indexOf(t) !== -1; });
-    if (!matched) return;
-    var box = el;
-    for (var i = 0; i < 5; i++){
-      if (!box.parentElement || box.parentElement === document.body) break;
-      var p = box.parentElement;
-      var pText = (p.innerText || "");
-      if (pText.length > 2600) break;
-      box = p;
+function hideMatchedCards(){
+  var nodes = Array.from(document.querySelectorAll("body *"));
+  for (var i = 0; i < nodes.length; i++){
+    var el = nodes[i];
+    if (!el || el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "BODY" || el.tagName === "HTML") continue;
+    var ownText = (el.textContent || "");
+    var hit = false;
+    for (var k = 0; k < keys.length; k++){
+      if (ownText.indexOf(keys[k]) !== -1){
+        hit = true;
+        break;
+      }
     }
-    if (box && box !== document.body && box.tagName !== "HTML"){
-      box.classList.add("ph-bg-bottom-admin-only");
+    if (!hit) continue;
+    var card = el;
+    while (card && card.parentElement && card.parentElement !== document.body){
+      var parent = card.parentElement;
+      var pText = (parent.innerText || "");
+      var pRect = parent.getBoundingClientRect ? parent.getBoundingClientRect() : {height: 0};
+      if (pText.length > 900 || pRect.height > 420) break;
+      card = parent;
     }
+    if (card && card !== document.body && card.tagName !== "HTML"){
+      card.classList.add("ph-bg-force-hide-card");
+    }
+  }
+}
+function runHide(){
+  hideMatchedCards();
+  var staff = !isAdminSession();
+  document.body.classList.toggle("ph-bg-staff-mode", staff);
+}
+if (document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", function(){
+    runHide();
+    setInterval(runHide, 250);
   });
+} else {
+  runHide();
+  setInterval(runHide, 250);
 }
-function syncView(){
-  markBottomAdminCards();
-  document.body.classList.toggle("ph-bg-staff-mode", !isAdminNow());
-}
-document.addEventListener("DOMContentLoaded", function(){
-  syncView();
-  setInterval(syncView, 350);
-  document.addEventListener("change", function(){ setTimeout(syncView, 50); });
-  document.addEventListener("click", function(){ setTimeout(syncView, 100); });
-});
+window.addEventListener("load", runHide);
+document.addEventListener("change", function(){ setTimeout(runHide, 50); });
+document.addEventListener("click", function(){ setTimeout(runHide, 80); });
 })();</script>
 </body>
 </html>
