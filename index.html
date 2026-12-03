@@ -784,15 +784,9 @@
 
 
 
-<style id="phBurgundyFinalAdminZoneCSS">
-  .ph-bg-admin-only-zone {
-    display: none !important;
-  }
-  body.ph-bg-admin-unlocked .ph-bg-admin-only-zone {
-    display: block !important;
-  }
-</style>
 
+
+<style id="phBurgundyStaffRoleHideCSS">body.ph-bg-staff-mode .ph-bg-admin-cards-only,body.ph-bg-staff-mode [id*="AdminCard"],body.ph-bg-staff-mode [id*="SalawatAdmin"],body.ph-bg-staff-mode [id*="LiveSyncCard"]{display:none !important;}</style>
 </head>
 <body>
 
@@ -1876,6 +1870,7 @@
 
 <div class="ph-bg-native-admin-card">
 <div class="ph-bg-admin-only-zone">
+<div class="ph-bg-admin-cards-only">
 <!-- SCHEDULE_TIME_SOUND_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">⏱️ إضافة صوت وقت كتابة المواعيد</div>
@@ -1928,9 +1923,11 @@
 <!-- SALAWAT_ADMIN_CARD_END -->
 </div>
 </div>
+</div>
 
 <div class="ph-bg-native-admin-card">
 <div class="ph-bg-admin-only-zone">
+<div class="ph-bg-admin-cards-only">
 <!-- LIVE_SYNC_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
@@ -1939,6 +1936,7 @@
   </div>
   <div style="margin-bottom:10px;">
     <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+</div>
 </div>
 </div>
 </div>
@@ -2340,6 +2338,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 <div class="ph-bg-native-admin-card">
 <div class="ph-bg-admin-only-zone">
+<div class="ph-bg-admin-cards-only">
 <!-- LIVE_SYNC_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
@@ -2348,6 +2347,7 @@ window.addEventListener("DOMContentLoaded", () => {
   </div>
   <div style="margin-bottom:10px;">
     <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+</div>
 </div>
 </div>
 </div>
@@ -3056,34 +3056,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<script id="phBurgundyFinalAdminZoneJS">
-(function() {
-  function syncZone() {
-    var btn = document.getElementById("toggleAdminBtn");
-    var unlocked = false;
-    if (btn) {
-      var t = (btn.textContent || "");
-      if (t.indexOf("خروج") !== -1 || t.indexOf("إغلاق") !== -1 || btn.classList.contains("active")) {
-        unlocked = true;
-      }
-    }
-    var passBox = document.getElementById("cfgAdminPass");
-    if (passBox) {
-      var r = passBox.getBoundingClientRect();
-      var s = window.getComputedStyle(passBox);
-      if (s.display !== "none" && r.height > 0) unlocked = true;
-    }
-    document.body.classList.toggle("ph-bg-admin-unlocked", unlocked);
-  }
 
-  document.addEventListener("DOMContentLoaded", function() {
-    syncZone();
-    document.addEventListener("click", function() {
-      setTimeout(syncZone, 120);
-    });
-  });
-})();
-</script>
 
+<script id="phBurgundyStaffRoleHideJS">(function(){function isAdminSession(){var sel=document.querySelector("select");if(sel&&sel.value&&sel.value.indexOf("الأدمن")!==-1)return true;var txt=(document.body.innerText||"");if(txt.indexOf("حفظ كل إعدادات الأدمن")!==-1){var pass=document.getElementById("cfgAdminPass");if(pass&&pass.offsetParent!==null)return true;}return Array.from(document.querySelectorAll("button")).some(function(b){return(b.textContent||"").indexOf("خروج")!==-1&&b.offsetParent!==null;});}function applyRoleVisibility(){document.body.classList.toggle("ph-bg-staff-mode",!isAdminSession());}document.addEventListener("DOMContentLoaded",function(){applyRoleVisibility();setInterval(applyRoleVisibility,400);document.addEventListener("change",function(){setTimeout(applyRoleVisibility,50);});document.addEventListener("click",function(){setTimeout(applyRoleVisibility,100);});});})();</script>
 </body>
 </html>
