@@ -3,3110 +3,1102 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>سجل ساعات العمل | صيدلية د/محمد فتحي رضوان</title>
-<link rel="icon" type="image/jpeg" href="./brand-icon.jpg" />
-<link rel="apple-touch-icon" href="./brand-icon.jpg" />
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<title>عدد الساعات بالصيدلية</title>
+<link id="dynamicFavicon" rel="icon" href="data:," />
 <style>
   :root {
-    --burgundy-dark: #26050e;
-    --burgundy-main: #4a0e1e;
-    --burgundy-mid: #6b162d;
-    --card-bg: #fff9fa;
-    --surface: #ffffff;
-    --border-soft: #ead4da;
-    --text-main: #2a0a13;
-    --text-muted: #7a4b58;
-    --accent: #7a1430;
-    --danger: #b91c1c;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Cairo', sans-serif;
-    background: linear-gradient(160deg, var(--burgundy-dark) 0%, var(--burgundy-main) 50%, var(--burgundy-mid) 100%);
-    min-height: 100vh;
-    color: var(--text-main);
-    padding: 16px 12px 56px;
+    --bg-outer: #160912;
+    --bg-inner: #290e20;
+    --card-bg: rgba(52, 18, 40, 0.92);
+    --accent: #a61c5c;
+    --accent-bright: #d82b78;
+    --text: #fff5fa;
+    --muted: #e5bdd1;
+    --border: rgba(255, 255, 255, 0.16);
+    --success: #16a34a;
+    --danger: #ef4444;
   }
 
-  .lock-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: linear-gradient(160deg, #1d040b 0%, #3d0a18 55%, #5c1125 100%);
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-outer);
+    color: var(--text);
+    transition: background 0.25s ease;
+  }
+
+  .app-shell {
+    min-height: 100vh;
+    background-color: var(--bg-inner);
+    padding: 16px;
+    transition: background 0.25s ease;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  input, select, textarea, button {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--text);
+    background: rgba(18, 7, 14, 0.78);
+  }
+
+  input, select, textarea {
+    width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+    background: var(--accent);
+    border: none;
+    font-weight: 600;
+  }
+
+  button:hover {
+    background: var(--accent-bright);
+  }
+
+  button.secondary {
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  button.danger {
+    background: var(--danger);
+  }
+
+  button.success {
+    background: var(--success);
+  }
+
+  .logo-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
   }
-  .lock-screen.unlocked { display: none; }
-  .lock-card {
-    width: 100%;
-    max-width: 410px;
-    background: #fff9fa;
-    border-radius: 24px;
-    padding: 26px 20px;
-    text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    position: relative;
-  }
-  .lock-card.shake {
-    animation: lockShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
-  }
-  @keyframes lockShake {
-    10%, 90% { transform: translateX(-4px); }
-    20%, 80% { transform: translateX(7px); }
-    30%, 50%, 70% { transform: translateX(-9px); }
-    40%, 60% { transform: translateX(9px); }
-  }
-  .lock-top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .lock-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #f6e3e8;
-    color: var(--burgundy-main);
-    border-radius: 999px;
-    padding: 4px 11px;
-    font-size: 12px;
-    font-weight: 800;
-  }
-  .lock-card h2 { color: var(--burgundy-main); font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-  .lock-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; }
-  .lock-input {
-    width: 100%;
-    border: 1.5px solid var(--border-soft);
+
+  .dhikr-banner {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 14px;
-    padding: 11px 14px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 14px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .dhikr-banner img {
+    max-width: 100%;
+    max-height: 160px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+
+  .toast-success {
+    background: var(--success);
+    color: #fff;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
     font-weight: 700;
     text-align: center;
-    color: var(--text-main);
-    background: #fff;
-    margin-bottom: 10px;
-    outline: none;
   }
-  .lock-input:focus { border-color: var(--accent); }
+
+  .error-msg {
+    color: #ff8585;
+    font-weight: 700;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  .shake {
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes lockPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.14) rotate(-8deg); }
+  }
+
+  .lock-anim {
+    display: inline-block;
+    font-size: 28px;
+    animation: lockPulse 1.8s infinite ease-in-out;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  th {
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .stat-box {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .stat-title {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stat-val {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+
+  .modal-card {
+    background: #2b0f20;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%;
+    max-width: 420px;
+  }
+
   .pass-wrap {
     position: relative;
     display: flex;
     align-items: center;
-    margin-bottom: 10px;
   }
-  .pass-wrap .lock-input {
-    margin-bottom: 0;
-    padding-left: 44px;
-  }
-  .toggle-pass-btn {
+
+  .pass-toggle {
     position: absolute;
-    left: 10px;
-    background: transparent;
-    border: none;
-    color: var(--burgundy-main);
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 8px;
-  }
-  .toggle-pass-btn:hover { background: #f6e3e8; }
-  .lock-btn {
-    width: 100%;
-    border: none;
-    border-radius: 14px;
-    padding: 11px;
-    background: linear-gradient(135deg, #6b162d 0%, #3d0917 100%);
-    color: #fff;
-    font-family: 'Cairo', sans-serif;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    margin-top: 4px;
-  }
-  .lock-err { color: var(--danger); font-size: 13px; font-weight: 800; margin-top: 10px; min-height: 22px; }
-
-  .app { max-width: 960px; margin: 0 auto; }
-
-  .top-header {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 22px;
-    padding: 16px;
-    color: #fff;
-    margin-bottom: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .brand-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .header-brand-group { display: flex; align-items: center; gap: 10px; }
-  .inner-logo-mark {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
-    background: #ffffff;
-    border: 1px solid rgba(255, 227, 234, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .inner-logo-mark img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-  }
-  .header-title-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .header-main-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: #fff;
-  }
-  .header-user-code {
-    font-size: 12px;
-    font-weight: 700;
-    color: #ffe3ea;
-  }
-  .small-btn {
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: #fff;
-    border-radius: 10px;
+    left: 8px;
     padding: 6px 10px;
-    font-family: 'Cairo', sans-serif;
     font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .admin-badge-btn {
-    background: #ffe3ea;
-    color: var(--burgundy-main);
-    border: none;
-    border-radius: 11px;
-    padding: 7px 12px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .wa-report-btn {
-    background: #fff9fa;
-    color: var(--burgundy-main);
-    border: none;
-    border-radius: 11px;
-    padding: 7px 12px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .complaint-btn {
-    background: rgba(255, 227, 234, 0.18);
-    color: #ffe3ea;
-    border: 1px solid rgba(255, 227, 234, 0.38);
-    border-radius: 11px;
-    padding: 7px 12px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .admin-panel {
-    display: none;
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 14px 32px rgba(20, 2, 7, 0.35);
-    border: 2px solid #d9a7b4;
-  }
-  .admin-panel.open { display: block; }
-  .admin-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .admin-title { color: var(--burgundy-main); font-size: 15px; font-weight: 800; }
-  .admin-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .admin-box {
-    background: #fff;
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 12px;
-  }
-  .admin-box label {
-    display: block;
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--burgundy-main);
-    margin-bottom: 6px;
-  }
-  .admin-box input, .admin-box select {
-    width: 100%;
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-main);
-    background: #fff;
-    margin-bottom: 6px;
-  }
-  .admin-act-btn {
-    border: none;
-    border-radius: 10px;
-    padding: 7px 12px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    background: var(--burgundy-main);
-    color: #fff;
-  }
-  .admin-act-btn.danger { background: var(--danger); }
-  .admin-act-btn.secondary { background: #efe0e5; color: var(--text-main); }
-  .admin-msg { font-size: 12px; font-weight: 800; color: var(--accent); margin-top: 6px; min-height: 18px; }
-  .custom-cols-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .col-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #f6e3e8;
-    color: var(--burgundy-main);
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 11px;
-    font-weight: 800;
-  }
-  .col-chip button {
-    border: none;
-    background: transparent;
-    color: var(--danger);
-    font-weight: 800;
-    cursor: pointer;
-    font-size: 12px;
-  }
-
-  .meta-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .meta-controls input, .meta-controls select {
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    padding: 7px 11px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-main);
-  }
-  .emp-input { flex: 1; min-width: 165px; }
-  .rate-input { width: 125px; }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .stat-card {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 16px;
-    box-shadow: 0 12px 28px rgba(24, 3, 9, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.65);
-  }
-  .stat-title { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; }
-  .stat-value { font-size: 24px; font-weight: 800; color: var(--accent); margin: 2px 0 4px; }
-  .stat-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-  .withdraw-input {
-    width: 100%;
-    border: 1.5px solid var(--border-soft);
-    border-radius: 12px;
-    padding: 8px 10px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--accent);
-    background: #fff;
-    margin: 2px 0 6px;
-  }
-
-  .notes-card {
-    background: var(--card-bg);
-    border-radius: 20px;
-    padding: 15px 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 12px 28px rgba(24, 3, 9, 0.25);
-  }
-  .notes-card label { display: block; font-size: 13px; font-weight: 800; color: var(--burgundy-main); margin-bottom: 8px; }
-  .notes-textarea {
-    width: 100%;
-    min-height: 66px;
-    border: 1.5px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 10px 12px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-main);
-    background: #fff;
-    resize: vertical;
-  }
-
-  .table-card {
-    background: var(--surface);
-    border-radius: 22px;
-    overflow: hidden;
-    box-shadow: 0 16px 36px rgba(20, 2, 7, 0.32);
-  }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; }
-  thead th {
-    background: #f5e6ea;
-    color: var(--burgundy-main);
-    font-weight: 800;
-    padding: 12px 8px;
-    border-bottom: 1px solid var(--border-soft);
-    white-space: nowrap;
-  }
-  tbody td { padding: 9px 6px; border-bottom: 1px solid #f2e4e8; white-space: nowrap; }
-  tbody tr:nth-child(even) { background: #fffafb; }
-  .idx-col { color: var(--text-muted); font-weight: 700; }
-  .day-col { font-weight: 700; }
-  .date-col { color: var(--text-muted); direction: ltr; }
-
-  .time-pill-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 112px;
-    padding: 7px 12px;
-    background: #fff;
-    border: 1.5px solid #e3c8d0;
-    border-radius: 13px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--text-main);
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(74, 14, 30, 0.05);
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .time-pill-btn:hover { border-color: var(--accent); background: #fff7f9; }
-  .time-pill-btn.has-val { border-color: var(--burgundy-mid); background: #fdf3f6; color: var(--burgundy-main); }
-  .pill-part { color: var(--text-muted); font-weight: 700; }
-  .time-pill-btn.has-val .pill-part { color: var(--burgundy-main); font-weight: 800; }
-  .pill-colon { color: var(--burgundy-main); font-weight: 800; }
-
-  .row-note-input, .custom-col-input {
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    padding: 6px 9px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-main);
-    background: #fff;
-    min-width: 120px;
-  }
-  .net-badge {
-    display: inline-block;
-    min-width: 56px;
-    padding: 4px 8px;
-    border-radius: 10px;
-    font-weight: 800;
-    color: var(--text-muted);
-  }
-  .net-badge.active { background: #f6e3e8; color: var(--burgundy-main); }
-  .del-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 8px;
-  }
-  .del-btn:hover { color: var(--danger); background: #fee2e2; }
-
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 950;
-    background: rgba(15, 2, 6, 0.72);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-box {
-    width: 100%;
-    max-width: 410px;
-    background: var(--card-bg);
-    border-radius: 22px;
-    padding: 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  }
-  .modal-box h3 { color: var(--burgundy-main); font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-  .modal-box p { color: var(--text-muted); font-size: 12px; margin-bottom: 12px; }
-  .modal-textarea {
-    width: 100%;
-    min-height: 90px;
-    border: 1.5px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 10px 12px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    color: var(--text-main);
-    background: #fff;
-    margin-bottom: 12px;
-    resize: vertical;
-  }
-
-  .clock-card {
-    width: 100%;
-    max-width: 340px;
-    background: #2f2a2d;
-    color: #fff;
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  }
-  .clock-top {
-    background: #4a0e1e;
-    padding: 16px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .clock-title-sub { font-size: 11px; color: #f5cbd6; font-weight: 700; margin-bottom: 4px; }
-  .clock-digital {
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    direction: ltr;
-    color: #fff;
-  }
-  .ampm-col { display: flex; flex-direction: column; gap: 4px; }
-  .ampm-btn {
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffe3ea;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .ampm-btn.active { background: #fff9fa; color: var(--burgundy-main); border-color: #fff; }
-  .clock-body { padding: 16px; }
-  .clock-selectors {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .clock-sel-group label {
-    display: block;
-    font-size: 11px;
-    color: #e4cfd5;
-    font-weight: 700;
-    margin-bottom: 5px;
-    text-align: center;
-  }
-  .clock-sel {
-    width: 100%;
-    background: #423b3f;
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 12px;
-    padding: 9px 6px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 15px;
-    font-weight: 800;
-    text-align: center;
-  }
-  .clock-colon-big { font-size: 24px; font-weight: 800; color: #ffb8ca; padding-top: 18px; }
-  .clock-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .clock-clear-btn {
-    background: transparent;
-    border: none;
-    color: #ffb8ca;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    padding: 6px 8px;
-  }
-  .clock-right-btns { display: flex; gap: 6px; }
-  .clock-cancel-btn {
     background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border: none;
-    border-radius: 11px;
-    padding: 8px 14px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .clock-set-btn {
-    background: #fff9fa;
-    color: var(--burgundy-main);
-    border: none;
-    border-radius: 11px;
-    padding: 8px 16px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
-  .modal-send {
-    background: var(--burgundy-main);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 8px 14px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .modal-cancel {
-    background: #f1e2e6;
-    color: var(--text-main);
-    border: none;
-    border-radius: 12px;
-    padding: 8px 14px;
-    font-family: 'Cairo', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
   }
 </style>
-
-<style id="phKeepCardsVisibleCSS">
-  #phExtraAdminBox, #phDeliveryExtraAdminBox {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<style id="phBurgundyFinalFixCSS">
-  .ph-sync-only-admin {
-    display: none !important;
-    visibility: hidden !important;
-  }
-  body.ph-admin-open-now .ph-sync-only-admin {
-    display: block !important;
-    visibility: visible !important;
-  }
-</style>
-
-
-<style id="phBurgundyAudioSuiteCSS">
-  #phBurgundyMiniAudioPlayerCard {
-    background: linear-gradient(145deg, #350712, #22030a);
-    color: #fff5f7;
-    border-radius: 22px;
-    padding: 18px 20px;
-    margin: 14px 0;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    text-align: right;
-    display: none;
-  }
-  #phBurgundyMiniAudioPlayerCard.has-audio {
-    display: block;
-  }
-  .ph-bg-mp-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-  .ph-bg-mp-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .ph-bg-mp-title {
-    font-size: 18px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1.4;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ph-bg-mp-sub {
-    font-size: 13px;
-    color: #e6b8c3;
-    margin-top: 4px;
-    font-weight: 600;
-  }
-  .ph-bg-mp-playbtn {
-    width: 58px;
-    height: 58px;
-    min-width: 58px;
-    border-radius: 50%;
-    border: none;
-    background: radial-gradient(circle at 35% 30%, #e11d48, #9f1239);
-    color: #ffffff;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(190, 18, 60, 0.45);
-  }
-  .ph-bg-mp-playbtn:active {
-    transform: scale(0.96);
-  }
-  .ph-bg-mp-bar-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .ph-bg-mp-time {
-    font-size: 13px;
-    color: #f3d2da;
-    font-weight: 700;
-    direction: ltr;
-    white-space: nowrap;
-  }
-  .ph-bg-mp-slider {
-    flex: 1;
-    -webkit-appearance: none;
-    appearance: none;
-    height: 6px;
-    border-radius: 999px;
-    background: #52202c;
-    outline: none;
-    cursor: pointer;
-  }
-  .ph-bg-mp-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #fb7185;
-    border: 2px solid #ffffff;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  }
-  #phBgSaveAudioChangesBtn {
-    background: #198754;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    padding: 8px 13px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-</style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<style id="phBurgundyStrictIsolationCSS">
-  .ph-bg-admin-exclusive-zone {
-    display: none !important;
-  }
-  body.ph-bg-admin-mode-active .ph-bg-admin-exclusive-zone {
-    display: block !important;
-  }
-</style>
-
 </head>
 <body>
-
-<div class="lock-screen" id="lockScreen">
-  <form class="lock-card" id="lockCard">
-    <div class="lock-top-bar">
-      <span class="lock-status-pill" id="lockStatusBadge">🔒 مقفول</span>
-      <span style="font-size:11px;color:var(--text-muted);font-weight:700;">سجل الصيدلية</span>
+<div id="appShell" class="app-shell">
+  <div class="container">
+    <!-- ذكر الصلاة على النبي ﷺ الدائم -->
+    <div id="dhikrBox" class="dhikr-banner">
+      <div id="dhikrText">اللهم صلّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ</div>
+      <img id="dhikrImg" class="hidden" alt="ذكر الصلاة على النبي" />
     </div>
-    <h2>تسجيل الدخول للسجل</h2>
-    <p>اختر الاسم وأدخل كلمة المرور</p>
-    <select class="lock-input" id="userSelect" aria-label="اختيار الاسم">
-      <option value="">-- اختر الاسم أو الأدمن --</option>
-      <option value="__admin__">الأدمن (المسؤول الكامل)</option>
-    </select>
-    <div class="pass-wrap">
-      <input type="password" class="lock-input" id="passInput" placeholder="كلمة المرور" autocomplete="off" />
-      <button type="button" class="toggle-pass-btn" id="togglePassBtn">إظهار</button>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="card" style="max-width: 440px; margin: 24px auto;">
+      <div class="row" style="justify-content: center; margin-bottom: 10px;">
+        <span class="lock-anim">🔒</span>
+        <h2 style="margin: 0; font-size: 20px;">عدد الساعات بالصيدلية</h2>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="loginUsername">اسم المستخدم (Username)</label>
+        <input id="loginUsername" type="text" placeholder="اكتب اسم الموظف أو admin" autocomplete="off" />
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="loginPassword">كلمة المرور (Password)</label>
+        <div class="pass-wrap">
+          <input id="loginPassword" type="password" placeholder="اكتب كلمة المرور" autocomplete="off" />
+          <button id="togglePassBtn" type="button" class="pass-toggle" onclick="togglePasswordVisibility()">إظهار</button>
+        </div>
+      </div>
+
+      <button type="button" style="width: 100%;" onclick="handleLogin()">تسجيل الدخول</button>
+      <div id="loginError" class="error-msg hidden">كلمة السر غلط اكتب صح علشان مش فاضين ورانا شغل</div>
     </div>
-    <button type="submit" class="lock-btn" id="lockSubmitBtn">دخول</button>
-    <div class="lock-err" id="lockErr"></div>
-<div id="waPasswordHelp" style="margin-top:12px;text-align:center;font-size:13px;line-height:1.6;">
-  <span style="color:#7a4b58;font-weight:700;">لمعرفة الباسورد التواصل عبر الواتساب: </span>
-  <a href="https://wa.me/201033520518?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%A8%D8%A7%D8%B3%D9%88%D8%B1%D8%AF%20%D8%B3%D8%AC%D9%84%20%D8%A7%D9%84%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener" style="color:#4a0e1e;font-weight:800;text-decoration:underline;">01033520518</a>
-</div>
 
-  </form>
-</div>
+    <!-- شاشة الموظف -->
+    <div id="staffScreen" class="hidden">
+      <div id="welcomeBanner" class="toast-success hidden">
+        تم تسجيل الدخول بنجاح اكتب مواعيدك بدقة صيدلية الدكتور محمد تتمني لك يوم سعيد
+      </div>
 
-<div class="modal-backdrop" id="complaintModal">
-  <div class="modal-box">
-    <h3>إرسال شكوى عن التطبيق</h3>
-    <p>سيتم إرسال الشكوى عبر واتساب إلى الرقم 01033520518</p>
-    <textarea class="modal-textarea" id="complaintText" placeholder="اكتب تفاصيل الشكوى أو الملاحظة على التطبيق..."></textarea>
-    <div class="modal-actions">
-      <button type="button" class="modal-cancel" id="cancelComplaintBtn">إلغاء</button>
-      <button type="button" class="modal-send" id="sendComplaintBtn">إرسال عبر واتساب</button>
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <div class="row">
+            <div id="staffLogoContainer"></div>
+            <div>
+              <h2 style="margin: 0; font-size: 18px;">عدد الساعات بالصيدلية</h2>
+              <div style="font-size: 13px; color: var(--muted);">الموظف: <span id="currentStaffNameDisplay"></span></div>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" onclick="openAdminModal()">لوحة الأدمن</button>
+            <button type="button" class="secondary" onclick="logoutToLogin()">خروج</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 12px;">
+          <button type="button" class="success" onclick="sendReportWhatsApp()">إرسال تقرير العمل عبر الواتساب للدكتور محمد</button>
+          <button type="button" class="secondary" onclick="openComplaintWhatsApp()">شكوي التطبيق أو تغير الباسورد والاسم</button>
+          <button type="button" class="danger" onclick="clearCurrentMonth()">مسح الشهر</button>
+          <button type="button" class="secondary" onclick="toggleLockMonth()" id="lockMonthBtn">قفل السجل</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-3">
+          <div>
+            <label>اسم الموظف</label>
+            <input id="staffNameField" type="text" readonly />
+          </div>
+          <div>
+            <label>الشهور</label>
+            <select id="monthSelect" onchange="renderStaffSheet()"></select>
+          </div>
+          <div>
+            <label>السنة</label>
+            <input id="yearInput" type="number" min="2020" max="2100" value="2026" onchange="renderStaffSheet()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+            <label>نظام عدد ساعات العمل</label>
+            <select id="hourFormatSelect" onchange="renderStaffSheet()">
+              <option value="12">12 ساعة</option>
+              <option value="24">24 ساعة</option>
+            </select>
+          </div>
+          <div>
+            <label>تشغيل الموسيقى (المضافة من الأدمن)</label>
+            <audio id="adminMusicPlayer" controls style="width: 100%;"></audio>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="stat-box">
+            <div class="stat-title">أيام العمل المسجلة</div>
+            <div id="daysCountVal" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">إجمالي الساعات الصافية</div>
+            <div id="totalNetVal" class="stat-val">00 : 00</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+            <label>سحب مصاريف خلال الشهر</label>
+            <input id="expensesInput" type="number" step="0.01" placeholder="0.00" oninput="saveMonthMeta()" />
+          </div>
+          <div>
+            <label>ملاحظات الشهر</label>
+            <input id="notesInput" type="text" placeholder="اكتب ملاحظات الشهر..." oninput="saveMonthMeta()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 16px;">سجل المواعيد اليومية</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>اليوم</th>
+                <th>التاريخ</th>
+                <th>وقت الدخول</th>
+                <th>وقت الخروج</th>
+                <th>الصافي</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="text-align: center; font-size: 13px; color: var(--muted);">
+        للاستفسار عن التطبيق أو في حال وجود أي مشكلة تواصل عبر واتساب: <span id="footerComplaintPhone">01033520518</span>
+      </div>
+    </div>
+
+    <!-- قسم الأدمن الكامل -->
+    <div id="adminScreen" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <h2 style="margin: 0; font-size: 18px;">لوحة تحكم الأدمن</h2>
+          <button type="button" class="secondary" onclick="exitAdminToStaff()">العودة لشاشة الموظف</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">1. تغير شعار الصيدلية والايقونة</h3>
+        <input id="logoFileInput" type="file" accept="image/*" />
+        <div style="margin-top: 10px;">
+          <button type="button" onclick="saveLogoSetting()">حفظ التغيرات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">2. إضافة / تغيير صوت الدخول الصحيح (من فيديو أو ملف صوتي)</h3>
+        <input id="loginMediaInput" type="file" accept="audio/*,video/*" />
+        <div style="margin-top: 10px;">
+          <button type="button" onclick="saveLoginSoundSetting()">حفظ التغيرات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">3. 👥 إدارة الموظفين وتغيير الباسوردات</h3>
+        <div class="grid-3" style="margin-bottom: 10px;">
+          <input id="newStaffName" type="text" placeholder="اسم الموظف" />
+          <input id="newStaffPass" type="text" placeholder="باسورد الموظف" />
+          <button type="button" onclick="addOrUpdateStaff()">إضافة / تحديث موظف</button>
+        </div>
+        <div id="staffAdminList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">4. 📞 إعدادات التطبيق والواتساب</h3>
+        <div class="grid-3">
+          <div>
+            <label>رقم واتساب التقارير (د. محمد)</label>
+            <input id="cfgReportPhone" type="text" />
+          </div>
+          <div>
+            <label>رقم واتساب شكاوى التطبيق</label>
+            <input id="cfgComplaintPhone" type="text" />
+          </div>
+          <div>
+            <label>باسورد الأدمن الجديد (اختياري)</label>
+            <input id="cfgAdminPass" type="text" placeholder="eltorky" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <button type="button" onclick="saveAllAdminSettings()">💾 حفظ كل إعدادات الأدمن</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">5. 🎵 إضافة صوت وقت كتابة المواعيد والموسيقى</h3>
+        <div class="grid-2">
+          <div>
+            <label>صوت وقت كتابة المواعيد</label>
+            <input id="typingSoundInput" type="file" accept="audio/*" />
+          </div>
+          <div>
+            <label>ملف موسيقى للموظفين</label>
+            <input id="musicFileInput" type="file" accept="audio/*" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <button type="button" onclick="saveAudioAndMusicSettings()">حفظ التغيرات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">🕌 إضافة ذكر / كتابة / صورة للصلاة على النبي ﷺ</h3>
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;">موعد الظهور: في أي وقت (ظهور دائم)</div>
+        <div style="margin-bottom: 10px;">
+          <label>الكتابة أو الذكر</label>
+          <input id="dhikrInput" type="text" />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label>صورة للذكر (اختياري)</label>
+          <input id="dhikrImgInput" type="file" accept="image/*" />
+        </div>
+        <button type="button" onclick="saveDhikrSetting()">حفظ التغيرات</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top: 0; font-size: 15px;">6. خلفيات التطبيق والحفظ الشامل</h3>
+        <div class="grid-2">
+          <div>
+            <label>تغير خلفيه الابلكيشن من الداخل</label>
+            <input id="innerBgInput" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label>إضافة خلفية الابلكيشن من الخارج</label>
+            <input id="outerBgInput" type="file" accept="image/*" />
+          </div>
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <button type="button" class="success" onclick="saveAllAdminSettings()">حفظ كل تغيرات الأدمن عند الموظفين</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<div class="modal-backdrop" id="clockModal">
-  <div class="clock-card" role="dialog" aria-modal="true">
-    <div class="clock-top">
+<!-- نافذة باسورد الأدمن -->
+<div id="adminPassModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 style="margin-top: 0;">دخول لوحة الأدمن</h3>
+    <label for="adminModalPassInput">أدخل باسورد الأدمن</label>
+    <input id="adminModalPassInput" type="password" placeholder="eltorky" />
+    <div id="adminModalError" class="error-msg hidden">باسورد الأدمن غير صحيح</div>
+    <div class="row" style="margin-top: 12px; justify-content: flex-end;">
+      <button type="button" class="secondary" onclick="closeAdminModal()">إلغاء</button>
+      <button type="button" onclick="verifyAdminModal()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- منتقي وقت الدخول / الخروج -->
+<div id="timePickerModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 id="timePickerTitle" style="margin-top: 0; font-size: 16px;">وقت الدخول — يوم 1</h3>
+    <div class="row" style="margin-bottom: 10px;">
+      <button type="button" id="periodAMBtn" onclick="setPeriod('AM')">ص</button>
+      <button type="button" id="periodPMBtn" class="secondary" onclick="setPeriod('PM')">م</button>
+    </div>
+    <div class="grid-2">
       <div>
-        <div class="clock-title-sub" id="clockModalLabel">تحديد الوقت</div>
-        <div class="clock-digital" id="clockDigitalDisplay">12:00</div>
+        <label for="tpHour">الساعة</label>
+        <input id="tpHour" type="number" min="0" max="23" value="06" />
       </div>
-      <div class="ampm-col">
-        <button type="button" class="ampm-btn" id="amBtn" data-period="AM">ص</button>
-        <button type="button" class="ampm-btn active" id="pmBtn" data-period="PM">م</button>
-      </div>
-    </div>
-    <div class="clock-body">
-      <div class="clock-selectors">
-        <div class="clock-sel-group">
-          <label for="clockHourSel">الساعة</label>
-          <select id="clockHourSel" class="clock-sel"></select>
-        </div>
-        <div class="clock-colon-big">:</div>
-        <div class="clock-sel-group">
-          <label for="clockMinSel">الدقيقة</label>
-          <select id="clockMinSel" class="clock-sel"></select>
-        </div>
-      </div>
-      <div class="clock-footer">
-        <button type="button" class="clock-clear-btn" id="clockClearBtn">مسح</button>
-        <div class="clock-right-btns">
-          <button type="button" class="clock-cancel-btn" id="clockCancelBtn">إلغاء</button>
-          <button type="button" class="clock-set-btn" id="clockSetBtn">تأكيد</button>
-        </div>
+      <div>
+        <label for="tpMinute">الدقيقة</label>
+        <input id="tpMinute" type="number" min="0" max="59" value="00" />
       </div>
     </div>
-  </div>
-</div>
-
-<div class="app">
-  <div class="top-header">
-    <div class="brand-row">
-      <div class="header-brand-group">
-        <div class="inner-logo-mark" aria-hidden="true">
-          <img src="./brand-icon.jpg" alt="شعار صيدلية د/محمد فتحي رضوان" />
-        </div>
-        <div class="header-title-wrap">
-          <div class="header-main-title">سجل ساعات العمل</div>
-          <div class="header-user-code" id="activeUserCodeBadge">الحساب النشط: —</div>
-        </div>
+    <div class="row" style="margin-top: 14px; justify-content: space-between;">
+      <button type="button" class="danger" onclick="clearTimeValue()">مسح</button>
+      <div class="row">
+        <button type="button" class="secondary" onclick="closeTimePicker()">إلغاء</button>
+        <button type="button" class="success" onclick="confirmTimeValue()">تأكيد</button>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <button type="button" class="admin-badge-btn" id="toggleAdminBtn">لوحة الأدمن</button>
-        <button type="button" class="wa-report-btn" id="sendReportBtn">إرسال التقرير لد. محمد</button>
-        <button type="button" class="complaint-btn" id="openComplaintBtn">إرسال شكوى</button>
-        <button type="button" class="small-btn" id="clearMonthBtn">مسح الشهر</button>
-        <button type="button" class="small-btn" id="lockNowBtn">قفل السجل</button>
-      </div>
-    </div>
-
-    <div class="meta-controls">
-      <input type="text" class="emp-input" id="employeeName" placeholder="اسم الموظف" />
-      <select id="monthSelect" aria-label="الشهر"></select>
-      <select id="yearSelect" aria-label="السنة"></select>
-      <input type="number" class="rate-input" id="hourlyRate" min="0" step="0.5" placeholder="قيمة الساعة" />
-    </div>
-  </div>
-
-  <div class="admin-panel" id="adminPanel">
-    <div class="admin-head">
-      <div class="admin-title">تحكم الأدمن الكامل (باسورد: eltorky)</div>
-      <button type="button" class="admin-act-btn secondary" id="closeAdminBtn">إخفاء اللوحة</button>
-    </div>
-
-    <div class="admin-grid">
-      <div class="admin-box">
-        <label for="adminTargetUser">اختيار الموظف وتعديل الاسم والباسورد</label>
-        <select id="adminTargetUser"></select>
-        <input type="text" id="adminEditName" placeholder="تعديل اسم الموظف" />
-        <input type="text" id="adminNewPass" placeholder="تغيير باسورد الموظف" />
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="admin-act-btn" id="adminSaveEmployeeBtn">حفظ البيانات</button>
-          <button type="button" class="admin-act-btn secondary" id="adminSwitchUserBtn">فتح سجله</button>
-        </div>
-      </div>
-
-      <div class="admin-box">
-        <label for="adminAddUserName">إضافة موظف جديد</label>
-        <input type="text" id="adminAddUserName" placeholder="اسم الموظف الجديد" />
-        <input type="text" id="adminAddUserPass" placeholder="باسورد الموظف الجديد" />
-        <button type="button" class="admin-act-btn" id="adminAddUserBtn">إضافة الموظف</button>
-      </div>
-
-      <div class="admin-box">
-        <label for="adminNewColName">إضافة عمود جديد في الجدول</label>
-        <input type="text" id="adminNewColName" placeholder="اسم العمود (مثلاً: إضافي / مكافأة)" />
-        <button type="button" class="admin-act-btn" id="adminAddColBtn">إضافة العمود</button>
-        <button type="button" class="admin-act-btn danger" style="margin-top:6px;" id="adminResetUserMonthBtn">مسح شهر الموظف</button>
-        <div class="custom-cols-tags" id="customColsTags"></div>
-      </div>
-    </div>
-
-    <div class="admin-msg" id="adminMsg"></div>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-title">أيام العمل المسجلة</div>
-      <div class="stat-value" id="workedDaysVal">0 يوم</div>
-      <div class="stat-sub" id="avgDayVal">متوسط اليوم: 0:00</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-title">إجمالي الساعات الصافية</div>
-      <div class="stat-value" id="totalHoursVal">0:00</div>
-      <div class="stat-sub" id="grossPaySub">الإجمالي التقديري: —</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-title">سحب مصاريف خلال الشهر</div>
-      <input type="number" id="monthlyWithdraw" class="withdraw-input" min="0" step="0.5" placeholder="0" />
-      <div class="stat-sub" id="remainingPaySub">المتبقي التقديري: —</div>
-    </div>
-  </div>
-
-  <div class="notes-card">
-    <label for="monthNotes">ملاحظات الشهر</label>
-    <textarea id="monthNotes" class="notes-textarea" placeholder="اكتب أي ملاحظات تخص الشهر أو المصاريف أو المواعيد..."></textarea>
-  </div>
-
-  <div class="table-card">
-    <div class="table-wrap">
-      <table>
-        <thead id="daysHead"></thead>
-        <tbody id="daysBody"></tbody>
-      </table>
     </div>
   </div>
 </div>
 
 <script>
-  const ADMIN_PASS = "eltorky";
-  const DR_MOHAMED_WA = "201066044117";
-  const COMPLAINT_WA = "201033520518";
-  function playThankYouAudio(onDone) {
-    let finished = false;
-    const done = () => {
-      if (finished) return;
-      finished = true;
-      if (typeof onDone === "function") onDone();
-    };
-    const safetyTimer = setTimeout(done, 2500);
-    try {
-      const el = document.getElementById("loginThankYouVideo") || document.getElementById("loginThankYouAudio");
-      if (!el) {
-        clearTimeout(safetyTimer);
-        done();
-        return;
-      }
-      el.muted = false;
-      el.volume = 1.0;
-      el.currentTime = 0;
-      el.onended = () => {
-        clearTimeout(safetyTimer);
-        done();
-      };
-      const p = el.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          clearTimeout(safetyTimer);
-          done();
-        });
-      }
-    } catch (e) {
-      clearTimeout(safetyTimer);
-      done();
-    }
-  }
-
-  const WRONG_PASS_MSG = "اكتب صح بسرعة ورانا شغل مش فاضيين";
-
-  function playFallbackTone() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(740, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.23);
-    } catch (e) {}
-  }
-
-  function playThankYouAudio_disabled() {
-    playFallbackTone();
-    try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("Thank you");
-        utter.lang = "en-US";
-        utter.rate = 1.0;
-        utter.pitch = 1.05;
-        utter.volume = 1.0;
-        window.speechSynthesis.speak(utter);
-      }
-    } catch (e) {}
-  }
-
-  const DEFAULT_USERS = [
-    { id: "u01", name: "د.محمد فايد", pass: "mm" },
-    { id: "u02", name: "د. احمد صلاح", pass: "am" },
-    { id: "u03", name: "عبدالرحمن a2", pass: "ab" },
-    { id: "u04", name: "مهند الشافعي", pass: "mh" },
-    { id: "u05", name: "ا.محمد النجدي", pass: "mnm" },
-    { id: "u06", name: "ا.محمد وزيزة", pass: "mz" },
-    { id: "u07", name: "ا.خالد", pass: "kh" },
-    { id: "u08", name: "ا.احمد صبح", pass: "eltorky" },
-    { id: "u09", name: "ام زياد", pass: "ss" },
-    { id: "u10", name: "ا.سمر", pass: "s" },
-    { id: "u11", name: "ا.فاطمة", pass: "f" },
-    { id: "u12", name: "ا.نانسي", pass: "n" },
-    { id: "u13", name: "ا.منه", pass: "m" },
-    { id: "u14", name: "ا.نورهان", pass: "nr" },
-    { id: "u15", name: "ا.دينا", pass: "d" },
-    { id: "u16", name: "ا.نشوه", pass: "nn" },
-    { id: "u17", name: "ا.نور النجدي", pass: "no" },
-    { id: "u18", name: "ا.عزيزة", pass: "az" },
-    { id: "u19", name: "ا.ريم", pass: "reem" }
-  ];
-
-  function loadUsers() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("burgundy_users_list") || "null");
-      if (!Array.isArray(saved) || !saved.length) return [...DEFAULT_USERS];
-      const merged = [...saved];
-      DEFAULT_USERS.forEach(defU => {
-        if (!merged.some(m => m.id === defU.id)) {
-          merged.push(defU);
-        }
-      });
-      return merged;
-    } catch {
-      return [...DEFAULT_USERS];
-    }
-  }
-  function saveUsers(list) {
-    localStorage.setItem("burgundy_users_list", JSON.stringify(list));
-  }
-
-  function loadCustomCols() {
-    try {
-      const cols = JSON.parse(localStorage.getItem("burgundy_custom_cols") || "[]");
-      return Array.isArray(cols) ? cols : [];
-    } catch {
-      return [];
-    }
-  }
-  function saveCustomCols(cols) {
-    localStorage.setItem("burgundy_custom_cols", JSON.stringify(cols));
-  }
-
-  let USERS = loadUsers();
-  saveUsers(USERS);
-  let CUSTOM_COLS = loadCustomCols();
-
-  const lockScreen = document.getElementById("lockScreen");
-  const lockCard = document.getElementById("lockCard");
-  const lockSubmitBtn = document.getElementById("lockSubmitBtn");
-  const lockStatusBadge = document.getElementById("lockStatusBadge");
-  const userSelect = document.getElementById("userSelect");
-  const passInput = document.getElementById("passInput");
-  const togglePassBtn = document.getElementById("togglePassBtn");
-  const lockErr = document.getElementById("lockErr");
-  const employeeNameInput = document.getElementById("employeeName");
-  const activeUserCodeBadge = document.getElementById("activeUserCodeBadge");
-  const adminPanel = document.getElementById("adminPanel");
-  const adminTargetUser = document.getElementById("adminTargetUser");
-  const adminEditName = document.getElementById("adminEditName");
-  const adminNewPass = document.getElementById("adminNewPass");
-  const adminMsg = document.getElementById("adminMsg");
-  const customColsTags = document.getElementById("customColsTags");
-
-  let activeUserKey = localStorage.getItem("burgundy_unlocked_user") || "";
-  let isAdminLoggedIn = localStorage.getItem("burgundy_unlocked_admin") === "1";
-
-  function applyLockState() {
-    const isUnlocked = Boolean(activeUserKey || isAdminLoggedIn);
-    if (isUnlocked) {
-      lockScreen.classList.add("unlocked");
-      lockStatusBadge.textContent = "🔓 مفتوح";
-      if (isAdminLoggedIn) adminPanel.classList.add("open");
-    } else {
-      lockScreen.classList.remove("unlocked");
-      lockStatusBadge.textContent = "🔒 مقفول";
-      adminPanel.classList.remove("open");
-    }
-  }
-
-  function triggerShakeError(msg) {
-    lockErr.textContent = msg;
-    lockCard.classList.remove("shake");
-    void lockCard.offsetWidth;
-    lockCard.classList.add("shake");
-  }
-
-  togglePassBtn.addEventListener("click", () => {
-    const isHidden = passInput.type === "password";
-    passInput.type = isHidden ? "text" : "password";
-    togglePassBtn.textContent = isHidden ? "إخفاء" : "إظهار";
-    passInput.focus();
-  });
-
-  function updateHeaderBadge() {
-    const u = USERS.find(x => x.id === activeUserKey);
-    if (u) {
-      activeUserCodeBadge.textContent = `الحساب: ${u.name}`;
-    } else if (isAdminLoggedIn) {
-      activeUserCodeBadge.textContent = "الحساب: الأدمن";
-    } else {
-      activeUserCodeBadge.textContent = "الحساب النشط: —";
-    }
-  }
-
-  function syncAdminTargetFields() {
-    const u = USERS.find(x => x.id === adminTargetUser.value);
-    if (u) {
-      adminEditName.value = u.name;
-      adminNewPass.value = u.pass;
-    } else {
-      adminEditName.value = "";
-      adminNewPass.value = "";
-    }
-  }
-
-  function refreshUserDropdowns(selectedId) {
-    const currentVal = selectedId || adminTargetUser.value || userSelect.value;
-    userSelect.innerHTML = '<option value="">-- اختر الاسم أو الأدمن --</option><option value="__admin__">الأدمن (المسؤول الكامل)</option>';
-    adminTargetUser.innerHTML = "";
-    USERS.forEach(u => {
-      const opt1 = document.createElement("option");
-      opt1.value = u.id;
-      opt1.textContent = u.name;
-      userSelect.appendChild(opt1);
-
-      const opt2 = document.createElement("option");
-      opt2.value = u.id;
-      opt2.textContent = `${u.name} — باسورد: ${u.pass}`;
-      adminTargetUser.appendChild(opt2);
-    });
-    if (currentVal && currentVal !== "__admin__") {
-      adminTargetUser.value = currentVal;
-    }
-    syncAdminTargetFields();
-    updateHeaderBadge();
-  }
-  refreshUserDropdowns();
-
-  function renderCustomColsChips() {
-    customColsTags.innerHTML = "";
-    CUSTOM_COLS.forEach(col => {
-      const chip = document.createElement("span");
-      chip.className = "col-chip";
-      chip.innerHTML = `${col.title} <button type="button" title="حذف العمود">✕</button>`;
-      chip.querySelector("button").addEventListener("click", () => {
-        CUSTOM_COLS = CUSTOM_COLS.filter(c => c.id !== col.id);
-        saveCustomCols(CUSTOM_COLS);
-        renderCustomColsChips();
-        renderTable();
-        adminMsg.textContent = `تم حذف العمود: ${col.title}`;
-      });
-      customColsTags.appendChild(chip);
-    });
-  }
-  renderCustomColsChips();
-
-  applyLockState();
-  updateHeaderBadge();
-
-  function handleLoginAttempt(event) {
-    if (event) event.preventDefault();
-    const selVal = userSelect.value;
-    const enteredPass = passInput.value.trim();
-
-    if (!selVal) {
-      triggerShakeError(WRONG_PASS_MSG);
-      return;
-    }
-
-    if (!enteredPass) {
-      triggerShakeError(WRONG_PASS_MSG);
-      passInput.focus();
-      return;
-    }
-
-    if (selVal === "__admin__") {
-      if (enteredPass === ADMIN_PASS) {
-        isAdminLoggedIn = true;
-        localStorage.setItem("burgundy_unlocked_admin", "1");
-        if (!activeUserKey && USERS[0]) {
-          activeUserKey = USERS[0].id;
-          localStorage.setItem("burgundy_unlocked_user", activeUserKey);
-        }
-        passInput.value = "";
-        passInput.type = "password";
-        togglePassBtn.textContent = "إظهار";
-        lockErr.textContent = "";
-        playThankYouAudio();
-        applyLockState();
-        updateHeaderBadge();
-        renderTable();
-      } else {
-        triggerShakeError(WRONG_PASS_MSG);
-        passInput.select();
-      }
-      return;
-    }
-
-    const chosen = USERS.find(u => u.id === selVal);
-    if (!chosen) {
-      triggerShakeError(WRONG_PASS_MSG);
-      return;
-    }
-
-    if (enteredPass === chosen.pass || enteredPass === ADMIN_PASS) {
-      activeUserKey = chosen.id;
-      localStorage.setItem("burgundy_unlocked_user", activeUserKey);
-      if (enteredPass === ADMIN_PASS) {
-        isAdminLoggedIn = true;
-        localStorage.setItem("burgundy_unlocked_admin", "1");
-      }
-      passInput.value = "";
-      passInput.type = "password";
-      togglePassBtn.textContent = "إظهار";
-      lockErr.textContent = "";
-      if (!employeeNameInput.value.trim()) {
-        employeeNameInput.value = chosen.name;
-        localStorage.setItem(empKey(), chosen.name);
-      }
-      playThankYouAudio();
-      applyLockState();
-      updateHeaderBadge();
-      renderTable();
-    } else {
-      triggerShakeError(WRONG_PASS_MSG);
-      passInput.select();
-    }
-  }
-
-  lockCard.addEventListener("submit", handleLoginAttempt);
-  lockSubmitBtn.addEventListener("click", handleLoginAttempt);
-
-  document.getElementById("lockNowBtn").addEventListener("click", () => {
-    localStorage.removeItem("burgundy_unlocked_user");
-    localStorage.removeItem("burgundy_unlocked_admin");
-    activeUserKey = "";
-    isAdminLoggedIn = false;
-    passInput.value = "";
-    passInput.type = "password";
-    togglePassBtn.textContent = "إظهار";
-    lockErr.textContent = "";
-    applyLockState();
-    updateHeaderBadge();
-  });
-
-  document.getElementById("toggleAdminBtn").addEventListener("click", () => {
-    if (isAdminLoggedIn) {
-      adminPanel.classList.toggle("open");
-      return;
-    }
-    const entered = prompt("أدخل باسورد الأدمن:");
-    if (entered === null) return;
-    if (entered.trim() === ADMIN_PASS) {
-      isAdminLoggedIn = true;
-      localStorage.setItem("burgundy_unlocked_admin", "1");
-      adminPanel.classList.add("open");
-      updateHeaderBadge();
-      adminMsg.textContent = "تم تفعيل صلاحيات الأدمن الكاملة.";
-    } else {
-      alert(WRONG_PASS_MSG);
-    }
-  });
-
-  document.getElementById("closeAdminBtn").addEventListener("click", () => {
-    adminPanel.classList.remove("open");
-  });
-
-  adminTargetUser.addEventListener("change", syncAdminTargetFields);
-
-  document.getElementById("adminSaveEmployeeBtn").addEventListener("click", () => {
-    const targetId = adminTargetUser.value;
-    const updatedName = adminEditName.value.trim();
-    const updatedPass = adminNewPass.value.trim();
-    if (!targetId || !updatedName || !updatedPass) {
-      adminMsg.textContent = "أدخل الاسم والباسورد أولاً.";
-      return;
-    }
-    USERS = USERS.map(u => u.id === targetId ? { ...u, name: updatedName, pass: updatedPass } : u);
-    saveUsers(USERS);
-    localStorage.setItem(`u_${targetId}_burgundy_employee_name`, updatedName);
-    refreshUserDropdowns(targetId);
-    if (activeUserKey === targetId) {
-      employeeNameInput.value = updatedName;
-    }
-    adminMsg.textContent = `تم حفظ الاسم (${updatedName}) والباسورد بنجاح.`;
-  });
-
-  document.getElementById("adminSwitchUserBtn").addEventListener("click", () => {
-    const targetId = adminTargetUser.value;
-    if (!targetId) return;
-    activeUserKey = targetId;
-    localStorage.setItem("burgundy_unlocked_user", activeUserKey);
-    const u = USERS.find(x => x.id === targetId);
-    if (u && !localStorage.getItem(empKey())) {
-      localStorage.setItem(empKey(), u.name);
-    }
-    updateHeaderBadge();
-    renderTable();
-    adminMsg.textContent = `تم فتح سجل: ${u ? u.name : targetId}`;
-  });
-
-  document.getElementById("adminResetUserMonthBtn").addEventListener("click", () => {
-    const targetId = adminTargetUser.value;
-    if (!targetId) return;
-    const prevKey = activeUserKey;
-    activeUserKey = targetId;
-    localStorage.removeItem(storageKey());
-    localStorage.removeItem(withdrawKey());
-    localStorage.removeItem(notesKey());
-    activeUserKey = prevKey;
-    if (prevKey === targetId) renderTable();
-    adminMsg.textContent = "تم مسح بيانات الشهر للموظف المحدد.";
-  });
-
-  document.getElementById("adminAddUserBtn").addEventListener("click", () => {
-    const nameVal = document.getElementById("adminAddUserName").value.trim();
-    const passVal = document.getElementById("adminAddUserPass").value.trim();
-    if (!nameVal || !passVal) {
-      adminMsg.textContent = "أدخل اسم الموظف وباسورد له.";
-      return;
-    }
-    const newId = "u_" + Date.now();
-    USERS.push({ id: newId, name: nameVal, pass: passVal });
-    saveUsers(USERS);
-    localStorage.setItem(`u_${newId}_burgundy_employee_name`, nameVal);
-    refreshUserDropdowns(newId);
-    document.getElementById("adminAddUserName").value = "";
-    document.getElementById("adminAddUserPass").value = "";
-    adminMsg.textContent = `تمت إضافة الموظف ${nameVal} بنجاح.`;
-  });
-
-  document.getElementById("adminAddColBtn").addEventListener("click", () => {
-    const colInput = document.getElementById("adminNewColName");
-    const title = colInput.value.trim();
-    if (!title) {
-      adminMsg.textContent = "اكتب اسم العمود الجديد أولاً.";
-      return;
-    }
-    const id = "col_" + Date.now();
-    CUSTOM_COLS.push({ id, title });
-    saveCustomCols(CUSTOM_COLS);
-    colInput.value = "";
-    renderCustomColsChips();
-    renderTable();
-    adminMsg.textContent = `تمت إضافة العمود "${title}" إلى الجدول.`;
-  });
-
-  const ARABIC_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-  const ARABIC_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-
-  const monthSelect = document.getElementById("monthSelect");
-  const yearSelect = document.getElementById("yearSelect");
-  const hourlyRateInput = document.getElementById("hourlyRate");
-  const withdrawInput = document.getElementById("monthlyWithdraw");
-  const monthNotesInput = document.getElementById("monthNotes");
-  const daysHead = document.getElementById("daysHead");
-  const daysBody = document.getElementById("daysBody");
-
-  ARABIC_MONTHS.forEach((name, idx) => {
-    const opt = document.createElement("option");
-    opt.value = idx;
-    opt.textContent = name;
-    monthSelect.appendChild(opt);
-  });
-  for (let y = 2025; y <= 2028; y++) {
-    const opt = document.createElement("option");
-    opt.value = y;
-    opt.textContent = y;
-    yearSelect.appendChild(opt);
-  }
-
-  monthSelect.value = "11";
-  yearSelect.value = "2026";
-
-  function userPrefix() { return activeUserKey ? `u_${activeUserKey}_` : "u_default_"; }
-  function empKey() { return `${userPrefix()}burgundy_employee_name`; }
-  function rateKey() { return `${userPrefix()}burgundy_hourly_rate`; }
-  function storageKey() { return `${userPrefix()}burgundy_hours_${yearSelect.value}_${monthSelect.value}`; }
-  function withdrawKey() { return `${userPrefix()}burgundy_withdraw_${yearSelect.value}_${monthSelect.value}`; }
-  function notesKey() { return `${userPrefix()}burgundy_notes_${yearSelect.value}_${monthSelect.value}`; }
-
-  function loadMonthData() {
-    try { return JSON.parse(localStorage.getItem(storageKey()) || "{}"); }
-    catch { return {}; }
-  }
-  function saveMonthData(data) { localStorage.setItem(storageKey(), JSON.stringify(data)); }
-
-  function formatDuration(mins) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return `${h}:${String(m).padStart(2, "0")}`;
-  }
-
-  function toMinutes(hStr, mStr) {
-    if (hStr === "" || mStr === "" || hStr == null || mStr == null) return null;
-    const h = Number(hStr);
-    const m = Number(mStr);
-    if (Number.isNaN(h) || Number.isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
-    return h * 60 + m;
-  }
-
-  function calcNetMinutes(entry) {
-    if (!entry) return null;
-    const s = toMinutes(entry.startH, entry.startM);
-    const e = toMinutes(entry.endH, entry.endM);
-    if (s === null || e === null) return null;
-    let diff = e - s;
-    if (diff <= 0) diff += 24 * 60;
-    return diff;
-  }
-
-  const clockModal = document.getElementById("clockModal");
-  const clockHourSel = document.getElementById("clockHourSel");
-  const clockMinSel = document.getElementById("clockMinSel");
-  const clockDigitalDisplay = document.getElementById("clockDigitalDisplay");
-  const clockModalLabel = document.getElementById("clockModalLabel");
-  const amBtn = document.getElementById("amBtn");
-  const pmBtn = document.getElementById("pmBtn");
-
-  for (let h12 = 1; h12 <= 12; h12++) {
-    const opt = document.createElement("option");
-    opt.value = String(h12);
-    opt.textContent = String(h12).padStart(2, "0");
-    clockHourSel.appendChild(opt);
-  }
-  for (let m = 0; m < 60; m++) {
-    const opt = document.createElement("option");
-    opt.value = String(m);
-    opt.textContent = String(m).padStart(2, "0");
-    clockMinSel.appendChild(opt);
-  }
-
-  let clockPeriod = "AM";
-  let activeClockTarget = null;
-
-  function syncClockDisplay() {
-    const hVal = String(Number(clockHourSel.value || 12)).padStart(2, "0");
-    const mVal = String(Number(clockMinSel.value || 0)).padStart(2, "0");
-    clockDigitalDisplay.textContent = `${hVal}:${mVal}`;
-    amBtn.classList.toggle("active", clockPeriod === "AM");
-    pmBtn.classList.toggle("active", clockPeriod === "PM");
-  }
-
-  function to24Hour(h12, period) {
-    const num = Number(h12);
-    if (period === "AM") return num === 12 ? 0 : num;
-    return num === 12 ? 12 : num + 12;
-  }
-
-  function from24Hour(h24) {
-    const num = Number(h24);
-    const period = num < 12 ? "AM" : "PM";
-    const h12 = num % 12 === 0 ? 12 : num % 12;
-    return { h12: String(h12), period };
-  }
-
-  function openClockPicker(day, field, currentH24, currentM) {
-    activeClockTarget = { day, field };
-    clockModalLabel.textContent = field === "start" ? `وقت الدخول — يوم ${day}` : `وقت الخروج — يوم ${day}`;
-    if (currentH24 !== "" && currentH24 != null && currentM !== "" && currentM != null) {
-      const conv = from24Hour(currentH24);
-      clockHourSel.value = conv.h12;
-      clockPeriod = conv.period;
-      clockMinSel.value = String(Number(currentM));
-    } else {
-      clockHourSel.value = field === "start" ? "9" : "5";
-      clockMinSel.value = "0";
-      clockPeriod = field === "start" ? "AM" : "PM";
-    }
-    syncClockDisplay();
-    clockModal.classList.add("open");
-  }
-
-  clockHourSel.addEventListener("change", syncClockDisplay);
-  clockMinSel.addEventListener("change", syncClockDisplay);
-  amBtn.addEventListener("click", () => { clockPeriod = "AM"; syncClockDisplay(); });
-  pmBtn.addEventListener("click", () => { clockPeriod = "PM"; syncClockDisplay(); });
-
-  document.getElementById("clockCancelBtn").addEventListener("click", () => {
-    clockModal.classList.remove("open");
-    activeClockTarget = null;
-  });
-
-  document.getElementById("clockClearBtn").addEventListener("click", () => {
-    if (!activeClockTarget) return;
-    const { day, field } = activeClockTarget;
-    const cur = loadMonthData();
-    const row = { ...(cur[day] || {}) };
-    if (field === "start") { row.startH = ""; row.startM = ""; }
-    else { row.endH = ""; row.endM = ""; }
-    cur[day] = row;
-    saveMonthData(cur);
-    clockModal.classList.remove("open");
-    activeClockTarget = null;
-    renderTable();
-  });
-
-  document.getElementById("clockSetBtn").addEventListener("click", () => {
-    if (!activeClockTarget) return;
-    const { day, field } = activeClockTarget;
-    const h24 = to24Hour(clockHourSel.value, clockPeriod);
-    const min = Number(clockMinSel.value);
-    const cur = loadMonthData();
-    const row = { ...(cur[day] || {}) };
-    if (field === "start") {
-      row.startH = String(h24);
-      row.startM = String(min);
-    } else {
-      row.endH = String(h24);
-      row.endM = String(min);
-    }
-    cur[day] = row;
-    saveMonthData(cur);
-    clockModal.classList.remove("open");
-    activeClockTarget = null;
-    renderTable();
-  });
-
-  function renderTimePillHtml(hStr, mStr) {
-    if (hStr === "" || mStr === "" || hStr == null || mStr == null) {
-      return `<span class="pill-part">س</span><span class="pill-colon">:</span><span class="pill-part">د</span>`;
-    }
-    const h24 = Number(hStr);
-    const min = Number(mStr);
-    const periodAr = h24 < 12 ? "ص" : "م";
-    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-    return `<span class="pill-part">${String(h12).padStart(2, "0")}</span><span class="pill-colon">:</span><span class="pill-part">${String(min).padStart(2, "0")} ${periodAr}</span>`;
-  }
-
-  function getStatsSummary() {
-    const data = loadMonthData();
-    let workedDays = 0;
-    let totalMins = 0;
-    Object.values(data).forEach(entry => {
-      const mins = calcNetMinutes(entry);
-      if (mins !== null && mins > 0) {
-        workedDays++;
-        totalMins += mins;
-      }
-    });
-    const rate = parseFloat(hourlyRateInput.value);
-    const withdrawn = parseFloat(withdrawInput.value) || 0;
-    const grossPay = (!isNaN(rate) && rate > 0) ? (totalMins / 60) * rate : null;
-    const remainingPay = grossPay !== null ? grossPay - withdrawn : null;
-    return { workedDays, totalMins, rate, withdrawn, grossPay, remainingPay };
-  }
-
-  function updateSummary() {
-    const { workedDays, totalMins, withdrawn, grossPay, remainingPay } = getStatsSummary();
-
-    document.getElementById("workedDaysVal").textContent = `${workedDays} يوم`;
-    document.getElementById("totalHoursVal").textContent = formatDuration(totalMins);
-    const avgMins = workedDays > 0 ? Math.round(totalMins / workedDays) : 0;
-    document.getElementById("avgDayVal").textContent = `متوسط اليوم: ${formatDuration(avgMins)}`;
-
-    if (grossPay !== null) {
-      document.getElementById("grossPaySub").textContent = `الإجمالي التقديري: ${grossPay.toFixed(2)} ج.م`;
-      document.getElementById("remainingPaySub").textContent = `المتبقي التقديري: ${remainingPay.toFixed(2)} ج.م`;
-    } else {
-      document.getElementById("grossPaySub").textContent = "الإجمالي التقديري: يُحسب عند إدخال قيمة الساعة";
-      document.getElementById("remainingPaySub").textContent = `المسحوب: ${withdrawn.toFixed(2)} ج.م`;
-    }
-  }
-
-  function renderTableHeader() {
-    const customThHtml = CUSTOM_COLS.map(c => `<th>${c.title}</th>`).join("");
-    daysHead.innerHTML = `
-      <tr>
-        <th>م</th>
-        <th>اليوم</th>
-        <th>التاريخ</th>
-        <th>وقت الدخول (س:د)</th>
-        <th>الخروج (س:د)</th>
-        <th>الصافي</th>
-        ${customThHtml}
-        <th>ملاحظات</th>
-        <th>مسح</th>
-      </tr>
-    `;
-  }
-
-  function renderTable() {
-    renderTableHeader();
-    employeeNameInput.value = localStorage.getItem(empKey()) || "";
-    hourlyRateInput.value = localStorage.getItem(rateKey()) || "";
-    withdrawInput.value = localStorage.getItem(withdrawKey()) || "";
-    monthNotesInput.value = localStorage.getItem(notesKey()) || "";
-
-    const year = Number(yearSelect.value);
-    const month = Number(monthSelect.value);
-    const daysCount = new Date(year, month + 1, 0).getDate();
-    const data = loadMonthData();
-    daysBody.innerHTML = "";
-
-    for (let d = 1; d <= daysCount; d++) {
-      const dt = new Date(year, month, d);
-      const dayName = ARABIC_DAYS[dt.getDay()];
-      const dateStr = `${String(d).padStart(2, "0")}/${String(month + 1).padStart(2, "0")}/${year}`;
-      const rowData = data[d] || { startH: "", startM: "", endH: "", endM: "", note: "", custom: {} };
-      const customObj = rowData.custom || {};
-      const netMins = calcNetMinutes(rowData);
-      const hasStart = rowData.startH !== "" && rowData.startM !== "" && rowData.startH != null && rowData.startM != null;
-      const hasEnd = rowData.endH !== "" && rowData.endM !== "" && rowData.endH != null && rowData.endM != null;
-
-      const customTdHtml = CUSTOM_COLS.map(c => `
-        <td><input type="text" class="custom-col-input" data-col="${c.id}" placeholder="${c.title}..." /></td>
-      `).join("");
-
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="idx-col">${d}</td>
-        <td class="day-col">${dayName}</td>
-        <td class="date-col">${dateStr}</td>
-        <td>
-          <button type="button" class="time-pill-btn ${hasStart ? "has-val" : ""}">
-            ${renderTimePillHtml(rowData.startH, rowData.startM)}
-          </button>
-        </td>
-        <td>
-          <button type="button" class="time-pill-btn ${hasEnd ? "has-val" : ""}">
-            ${renderTimePillHtml(rowData.endH, rowData.endM)}
-          </button>
-        </td>
-        <td><span class="net-badge ${netMins ? "active" : ""}" id="net_${d}">${netMins ? formatDuration(netMins) : "—"}</span></td>
-        ${customTdHtml}
-        <td><input type="text" class="row-note-input note-inp" placeholder="ملاحظة..." /></td>
-        <td><button type="button" class="del-btn" title="مسح الصف">✕</button></td>
-      `;
-      daysBody.appendChild(tr);
-
-      const [startBtn, endBtn] = tr.querySelectorAll(".time-pill-btn");
-      const noteInp = tr.querySelector(".note-inp");
-      noteInp.value = rowData.note || "";
-
-      tr.querySelectorAll(".custom-col-input").forEach(cInp => {
-        const colId = cInp.dataset.col;
-        cInp.value = customObj[colId] || "";
-        cInp.addEventListener("input", () => {
-          const cur = loadMonthData();
-          const prevRow = cur[d] || {};
-          const prevCustom = prevRow.custom || {};
-          cur[d] = {
-            ...prevRow,
-            custom: { ...prevCustom, [colId]: cInp.value }
-          };
-          saveMonthData(cur);
-        });
-      });
-
-      startBtn.addEventListener("click", () => {
-        const cur = loadMonthData()[d] || {};
-        openClockPicker(d, "start", cur.startH ?? "", cur.startM ?? "");
-      });
-
-      endBtn.addEventListener("click", () => {
-        const cur = loadMonthData()[d] || {};
-        openClockPicker(d, "end", cur.endH ?? "", cur.endM ?? "");
-      });
-
-      noteInp.addEventListener("input", () => {
-        const cur = loadMonthData();
-        cur[d] = { ...(cur[d] || {}), note: noteInp.value };
-        saveMonthData(cur);
-      });
-
-      tr.querySelector(".del-btn").addEventListener("click", () => {
-        const cur = loadMonthData();
-        delete cur[d];
-        saveMonthData(cur);
-        renderTable();
-      });
-    }
-
-    updateSummary();
-  }
-
-  document.getElementById("sendReportBtn").addEventListener("click", () => {
-    const empName = employeeNameInput.value.trim() || "غير محدد";
-    const mName = ARABIC_MONTHS[Number(monthSelect.value)];
-    const yName = yearSelect.value;
-    const { workedDays, totalMins, withdrawn, grossPay, remainingPay } = getStatsSummary();
-    const notes = monthNotesInput.value.trim();
-
-    let msg = `*تقرير ساعات العمل الشهري*\n`;
-    msg += `الاسم: ${empName}\n`;
-    msg += `الشهر: ${mName} ${yName}\n`;
-    msg += `أيام العمل: ${workedDays} يوم\n`;
-    msg += `إجمالي الساعات: ${formatDuration(totalMins)}\n`;
-    if (grossPay !== null) {
-      msg += `الإجمالي التقديري: ${grossPay.toFixed(2)} ج.م\n`;
-      msg += `المسحوب خلال الشهر: ${withdrawn.toFixed(2)} ج.م\n`;
-      msg += `المتبقي التقديري: ${remainingPay.toFixed(2)} ج.م\n`;
-    } else if (withdrawn > 0) {
-      msg += `المسحوب خلال الشهر: ${withdrawn.toFixed(2)} ج.م\n`;
-    }
-    if (notes) {
-      msg += `ملاحظات الشهر: ${notes}\n`;
-    }
-
-    const url = `https://wa.me/${DR_MOHAMED_WA}?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  });
-
-  const complaintModal = document.getElementById("complaintModal");
-  const complaintText = document.getElementById("complaintText");
-
-  document.getElementById("openComplaintBtn").addEventListener("click", () => {
-    complaintModal.classList.add("open");
-    complaintText.focus();
-  });
-  document.getElementById("cancelComplaintBtn").addEventListener("click", () => {
-    complaintModal.classList.remove("open");
-  });
-  document.getElementById("sendComplaintBtn").addEventListener("click", () => {
-    const details = complaintText.value.trim();
-    if (!details) {
-      complaintText.focus();
-      return;
-    }
-    const empName = employeeNameInput.value.trim() || "مستخدم";
-    const msg = `*شكوى بخصوص التطبيق*\nالمرسل: ${empName}\nالتفاصيل:\n${details}`;
-    const url = `https://wa.me/${COMPLAINT_WA}?text=${encodeURIComponent(msg)}`;
-    complaintModal.classList.remove("open");
-    complaintText.value = "";
-    window.open(url, "_blank", "noopener,noreferrer");
-  });
-
-  monthSelect.addEventListener("change", renderTable);
-  yearSelect.addEventListener("change", renderTable);
-  employeeNameInput.addEventListener("input", () => {
-    localStorage.setItem(empKey(), employeeNameInput.value);
-    if (activeUserKey) {
-      USERS = USERS.map(u => u.id === activeUserKey ? { ...u, name: employeeNameInput.value.trim() || u.name } : u);
-      saveUsers(USERS);
-      refreshUserDropdowns();
-    }
-  });
-  hourlyRateInput.addEventListener("input", () => {
-    localStorage.setItem(rateKey(), hourlyRateInput.value);
-    updateSummary();
-  });
-  withdrawInput.addEventListener("input", () => {
-    localStorage.setItem(withdrawKey(), withdrawInput.value);
-    updateSummary();
-  });
-  monthNotesInput.addEventListener("input", () => {
-    localStorage.setItem(notesKey(), monthNotesInput.value);
-  });
-  document.getElementById("clearMonthBtn").addEventListener("click", () => {
-    localStorage.removeItem(storageKey());
-    localStorage.removeItem(withdrawKey());
-    localStorage.removeItem(notesKey());
-    renderTable();
-  });
-
-  renderTable();
-</script>
-  <video id="loginThankYouVideo" src="./thank_you_media" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></video>
-
-<div id="pharmacyWhatsappSupportBox" style="margin:14px auto 22px;padding:12px 14px;max-width:520px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;text-align:center;font-family:inherit;">
-  <div style="font-size:13px;color:#14532d;margin-bottom:8px;font-weight:600;">
-    للاستفسار عن طلبات الصيدلية أو في حال وجود أي مشكلة تواصل عبر واتساب:
-  </div>
-  <a href="https://wa.me/201033520518?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%84%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A3%D9%88%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;">
-    💬 تواصل واتساب الصيدلية (01033520518)
-  </a>
-</div>
-
-<!-- INTEGRATED HOURS ADMIN EXTENSIONS -->
-<div id="phGreenToast" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999999;background:#16a34a;color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;font-family:sans-serif;box-shadow:0 10px 25px rgba(0,0,0,0.3);">
-  تم التسجيل بنجاح
-</div>
-
-<div id="phExtraAdminBox" style="max-width:540px;margin:14px auto;padding:16px;border-radius:20px;background:#fdf7f8;color:#3b0d18;font-family:sans-serif;direction:rtl;box-shadow:0 10px 25px rgba(45,5,15,0.18);">
-  <div style="background:#faecef;border-radius:16px;padding:14px;margin-bottom:12px;">
-    <div style="font-weight:800;margin-bottom:8px;color:#4b0e1d;">🖼️ تغيير شعار الصيدلية وأيقونة التطبيق</div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-      <input type="file" accept="image/*" onchange="phExtLogo(this)" style="max-width:210px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" onclick="phExtResetLogo()" style="background:#8e1b2d;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;">استعادة الافتراضي</button>
-        <img id="phExtLogoPreview" src="brand-icon.jpg" alt="معاينة" style="width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #e5cbd2;">
-      </div>
-    </div>
-  </div>
-
-  <div style="background:#faecef;border-radius:16px;padding:14px;margin-bottom:12px;">
-    <div style="font-weight:800;margin-bottom:8px;color:#4b0e1d;">🔊 إضافة / تغيير صوت الدخول الصحيح (من فيديو أو ملف صوتي)</div>
-    <div style="margin-bottom:10px;">
-      <input type="file" accept="audio/*,video/*" onchange="phExtAudio(this)">
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" onclick="phExtPlayAudio()" style="background:#198754;color:#fff;border:none;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;">تجربة الصوت</button>
-      <button type="button" onclick="phExtClearAudio()" style="background:#8e1b2d;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;">إلغاء الصوت المخصص</button>
-    </div>
-  </div>
-
-  <div style="background:#faecef;border-radius:16px;padding:14px;margin-bottom:12px;">
-    <div style="font-weight:800;margin-bottom:8px;color:#4b0e1d;">📊 إضافة عواميد جديدة للسجل</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
-      <input type="text" id="phExtColInput" placeholder="اسم العمود الجديد" style="flex:1;background:#fff;border:1px solid #ead4da;border-radius:12px;padding:9px 12px;">
-      <button type="button" onclick="phExtAddCol()" style="background:#198754;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إضافة</button>
-    </div>
-    <div id="phExtColsWrap" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-  </div>
-
-  <div style="background:#faecef;border-radius:16px;padding:14px;">
-    <div style="font-weight:800;margin-bottom:8px;color:#4b0e1d;">📞 إعدادات التطبيق والواتساب</div>
-    <input type="text" id="phExtWaRep" placeholder="رقم واتساب التقارير" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #ead4da;border-radius:12px;padding:9px 12px;margin-bottom:8px;text-align:center;">
-    <input type="text" id="phExtWaComp" placeholder="رقم واتساب شكاوى التطبيق" style="width:100%;box-sizing:border-box;background:#fff;border:1px solid #ead4da;border-radius:12px;padding:9px 12px;margin-bottom:10px;text-align:center;">
-    <button type="button" onclick="phExtSaveAll()" style="width:100%;background:#5a1223;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;cursor:pointer;">💾 حفظ كل إعدادات الأدمن</button>
-  </div>
-
-
-
-
-
-
-
-<div class="ph-bg-native-admin-card">
-<div class="ph-bg-admin-only-zone">
-<div class="ph-bg-admin-cards-only">
-<!-- SCHEDULE_TIME_SOUND_CARD_START -->
-<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
-  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">⏱️ إضافة صوت وقت كتابة المواعيد</div>
-  <div style="margin-bottom:10px;">
-    <input type="file" accept="audio/*,video/*" onchange="phExtScheduleAudio(this)" style="color:#fff;max-width:100%;">
-  </div>
-  <div style="margin-bottom:10px;">
-    <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">طريقة التشغيل:</label>
-    <select id="phSchedulePlayMode" onchange="phExtSetScheduleMode(this.value)" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-weight:700;">
-      <option value="manual">يدوي (بزر التشغيل فقط - مش تلقائي)</option>
-      <option value="auto">تلقائي (يشتغل عند كتابة المواعيد)</option>
-    </select>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" onclick="phExtPlayScheduleAudio()" style="background:#b91c3c;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">▶ تشغيل الصوت</button>
-    <button type="button" onclick="phExtStopScheduleAudio()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إيقاف</button>
-    <button type="button" onclick="phExtClearScheduleAudio()" style="background:#2a050d;color:#f5c2cd;border:1px solid rgba(255,255,255,0.15);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إلغاء الصوت</button>
-  </div>
-</div>
-<!-- SCHEDULE_TIME_SOUND_CARD_END -->
-
-<!-- SALAWAT_ADMIN_CARD_START -->
-<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
-  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🕌 إضافة ذكر / صورة للصلاة على النبي ﷺ</div>
-  <div style="margin-bottom:10px;">
-    <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">موعد الظهور:</label>
-    <select id="phSalawatSchedule" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-weight:700;">
-      <option value="always">في أي وقت (ظهور دائم)</option>
-      <option value="friday">كل يوم جمعة فقط (تلقائياً)</option>
-      <option value="hidden">إخفاء حالياً</option>
-    </select>
-  </div>
-  <div style="margin-bottom:10px;">
-    <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">الكتابة أو الذكر:</label>
-    <textarea id="phSalawatText" rows="2" placeholder="اكتب الذكر أو صيغة الصلاة على النبي..." style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px;font-family:inherit;resize:vertical;">اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ</textarea>
-  </div>
-  <div style="margin-bottom:10px;">
-    <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">إرفاق صورة (اختياري):</label>
-    <input type="file" accept="image/*" onchange="phExtSalawatImage(this)" style="color:#fff;max-width:100%;">
-    <div id="phSalawatAdminPreview" style="margin-top:8px;display:none;">
-      <img id="phSalawatAdminImg" src="" style="max-height:90px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);">
-    </div>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" onclick="phExtSaveSalawat()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ ونشر</button>
-    <button type="button" onclick="phExtClearSalawatImg()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">حذف الصورة</button>
-    <button type="button" onclick="phExtResetSalawat()" style="background:#2a050d;color:#f5c2cd;border:1px solid rgba(255,255,255,0.15);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">مسح الكل</button>
-  </div>
-</div>
-<!-- SALAWAT_ADMIN_CARD_END -->
-</div>
-</div>
-</div>
-
-<div class="ph-bg-native-admin-card">
-<div class="ph-bg-admin-only-zone">
-<div class="ph-bg-admin-cards-only">
-<!-- LIVE_SYNC_CARD_START -->
-<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
-  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
-  <div style="font-size:12px;color:#f3c6d0;margin-bottom:10px;line-height:1.6;">
-    أي تغيير تحفظه هنا يحدّث التبويبات المفتوحة فوراً. وللمزامنة بين أجهزة مختلفة (أجهزتك وأجهزة الموظفين)، ضع رابط تخزين JSON مشترك (مثل رابط npoint.io) ثم اضغط تفعيل.
-  </div>
-  <div style="margin-bottom:10px;">
-    <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
-</div>
-</div>
-</div>
-</div>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" onclick="phSaveSyncEndpoint()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ وربط المزامنة</button>
-    <button type="button" onclick="phPushNowToStaff()" style="background:#b91c3c;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬆️ إرسال التحديث الآن</button>
-    <button type="button" onclick="phPullNowFromCloud()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬇️ جلب التحديث الآن</button>
-  </div>
-  <div id="phSyncStatusText" style="font-size:12px;color:#ffd6df;margin-top:8px;">الحالة: المزامنة المحلية مفعلة</div>
-</div>
-<!-- LIVE_SYNC_CARD_END -->
-</div>
-
-<script>
-function phShowToast(msg = "تم التسجيل بنجاح") {
-  const t = document.getElementById("phGreenToast");
-  if (!t) return;
-  t.textContent = msg;
-  t.style.display = "block";
-  clearTimeout(window.__phToastTimer);
-  window.__phToastTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
+const STORAGE_KEY = "pharmacy_hours_burgundy_clean_v1";
+
+const DEFAULT_STAFF = [
+  { username: "د.محمد فايد", name: "د.محمد فايد", pass: "mm" },
+  { username: "د. احمد صلاح", name: "د. احمد صلاح", pass: "am" },
+  { username: "عبدالرحمن a2", name: "عبدالرحمن a2", pass: "ab" },
+  { username: "مهند الشافعي", name: "مهند الشافعي", pass: "mh" },
+  { username: "ا.محمد النجدي", name: "ا.محمد النجدي", pass: "mnm" },
+  { username: "ا.محمد وزيزة", name: "ا.محمد وزيزة", pass: "mz" },
+  { username: "ا.خالد", name: "ا.خالد", pass: "kh" },
+  { username: "ا.احمد صبح", name: "ا.احمد صبح", pass: "eltorky" },
+  { username: "ام زياد", name: "ام زياد", pass: "ss" },
+  { username: "ا.سمر", name: "ا.سمر", pass: "s" },
+  { username: "ا.فاطمة", name: "ا.فاطمة", pass: "f" },
+  { username: "ا.نانسي", name: "ا.نانسي", pass: "n" },
+  { username: "ا.منه", name: "ا.منه", pass: "m" },
+  { username: "ا.نورهان", name: "ا.نورهان", pass: "n" },
+  { username: "ا.دينا", name: "ا.دينا", pass: "d" },
+  { username: "ا.نشوه", name: "ا.نشوه", pass: "nn" },
+  { username: "ا.نور النجدي", name: "ا.نور النجدي", pass: "no" },
+  { username: "ا.عزيزة", name: "ا.عزيزة", pass: "az" },
+  { username: "ا.ريم", name: "ا.ريم", pass: "reem" }
+];
+
+const MONTHS_AR = [
+  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+];
+
+function getDefaultState() {
+  return {
+    adminPass: "eltorky",
+    reportPhone: "201066044117",
+    complaintPhone: "201033520518",
+    logoData: "",
+    loginSoundData: "",
+    typingSoundData: "",
+    musicData: "",
+    dhikrText: "اللهم صلّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ",
+    dhikrImgData: "",
+    innerBgData: "",
+    outerBgData: "",
+    staff: DEFAULT_STAFF,
+    records: {}
+  };
 }
 
-function phExtLogo(inp) {
-  const f = inp.files && inp.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    localStorage.setItem("ph_ext_logo", r.result);
-    document.getElementById("phExtLogoPreview").src = r.result;
-    phShowToast("تم التسجيل بنجاح");
-  };
-  r.readAsDataURL(f);
+let state = loadState();
+let currentUser = null;
+let pickerContext = null;
+let pickerPeriod = "AM";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return getDefaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(getDefaultState(), parsed);
+  } catch (e) {
+    return getDefaultState();
+  }
 }
 
-function phExtResetLogo() {
-  localStorage.removeItem("ph_ext_logo");
-  document.getElementById("phExtLogoPreview").src = "brand-icon.jpg";
-  phShowToast("تم التسجيل بنجاح");
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function phExtAudio(inp) {
-  const f = inp.files && inp.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    localStorage.setItem("ph_ext_audio", r.result);
-    phShowToast("تم التسجيل بنجاح");
-  };
-  r.readAsDataURL(f);
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
-function phExtPlayAudio() {
-  const src = localStorage.getItem("ph_ext_audio") || "media/nasheed.mp4";
-  new Audio(src).play().catch(() => {});
+function playMediaData(dataUrl) {
+  if (!dataUrl) return;
+  try {
+    const audio = new Audio(dataUrl);
+    audio.play().catch(() => {});
+  } catch (e) {}
 }
 
-function phExtClearAudio() {
-  localStorage.removeItem("ph_ext_audio");
-  phShowToast("تم التسجيل بنجاح");
-}
-
-function phExtAddCol() {
-  const inp = document.getElementById("phExtColInput");
-  const val = (inp.value || "").trim();
-  if (!val) return;
-  const arr = JSON.parse(localStorage.getItem("ph_ext_cols") || "[]");
-  arr.push(val);
-  localStorage.setItem("ph_ext_cols", JSON.stringify(arr));
-  inp.value = "";
-  phRenderCols();
-  phShowToast("تم التسجيل بنجاح");
-}
-
-function phRenderCols() {
-  const wrap = document.getElementById("phExtColsWrap");
-  if (!wrap) return;
-  const arr = JSON.parse(localStorage.getItem("ph_ext_cols") || "[]");
-  wrap.innerHTML = arr.map((c, i) => `<span style="background:#fff;padding:4px 10px;border-radius:8px;font-size:13px;">${c} <button type="button" onclick="phDelCol(${i})" style="border:none;background:none;color:#8e1b2d;font-weight:bold;cursor:pointer;">×</button></span>`).join("");
-}
-
-function phDelCol(i) {
-  const arr = JSON.parse(localStorage.getItem("ph_ext_cols") || "[]");
-  arr.splice(i, 1);
-  localStorage.setItem("ph_ext_cols", JSON.stringify(arr));
-  phRenderCols();
-  phShowToast("تم التسجيل بنجاح");
-}
-
-function phExtSaveAll() {
-  localStorage.setItem("ph_ext_cfg", JSON.stringify({
-    rep: document.getElementById("phExtWaRep").value.trim(),
-    comp: document.getElementById("phExtWaComp").value.trim()
-  }));
-  phShowToast("تم التسجيل بنجاح");
-}
-
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const txt = (btn.textContent || "").trim();
-  if (txt.includes("حفظ") || txt.includes("إضافة") || txt.includes("حذف")) {
-    phShowToast("تم التسجيل بنجاح");
-  }
-});
-
-window.addEventListener("DOMContentLoaded", () => {
-  const logo = localStorage.getItem("ph_ext_logo");
-  if (logo && document.getElementById("phExtLogoPreview")) {
-    document.getElementById("phExtLogoPreview").src = logo;
-  }
-  const cfg = JSON.parse(localStorage.getItem("ph_ext_cfg") || "{}");
-  if (cfg.rep) document.getElementById("phExtWaRep").value = cfg.rep;
-  if (cfg.comp) document.getElementById("phExtWaComp").value = cfg.comp;
-  phRenderCols();
-});
-</script>
-
-
-<style id="removeNotesColumnCSS">
-  th, td, input, textarea {
-    font-family: inherit;
-  }
-</style>
-<script id="removeNotesColumnJS">
-(function() {
-  function hideNotesCol() {
-    document.querySelectorAll("table").forEach(table => {
-      const headers = Array.from(table.querySelectorAll("thead th, tr:first-child th, tr:first-child td"));
-      let noteIdx = -1;
-      headers.forEach((cell, idx) => {
-        if ((cell.textContent || "").includes("ملاحظات")) {
-          noteIdx = idx;
-          cell.style.display = "none";
-        }
-      });
-      if (noteIdx === -1) {
-        const firstBodyRow = table.querySelector("tbody tr");
-        if (firstBodyRow) {
-          Array.from(firstBodyRow.children).forEach((c, idx) => {
-            if (c.querySelector('input[placeholder*="ملاحظة"], textarea[placeholder*="ملاحظة"]')) {
-              noteIdx = idx;
-            }
-          });
-        }
-      }
-      if (noteIdx !== -1) {
-        table.querySelectorAll("tr").forEach(tr => {
-          const cells = tr.children;
-          if (cells && cells[noteIdx]) {
-            cells[noteIdx].style.display = "none";
-          }
-        });
-      }
-    });
-    document.querySelectorAll('input[placeholder*="ملاحظة"], textarea[placeholder*="ملاحظة"]').forEach(el => {
-      const td = el.closest("td, th");
-      if (td) td.style.display = "none";
-      else el.style.display = "none";
-    });
-  }
-  hideNotesCol();
-  const obs = new MutationObserver(hideNotesCol);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<script id="phKeepCardsVisibleJS">
-(function() {
-  const DEFAULT_TEXT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
-  let player = null;
-
-  function ensureVisible() {
-    ["phExtraAdminBox", "phDeliveryExtraAdminBox"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.style.setProperty("display", "block", "important");
-        el.style.setProperty("visibility", "visible", "important");
-        el.style.setProperty("opacity", "1", "important");
-      }
-    });
-  }
-
-  window.phExtSetScheduleMode = function(mode) {
-    const cleanMode = (mode === "auto") ? "auto" : "manual";
-    try { localStorage.setItem("ph_ext_schedule_mode", cleanMode); } catch (e) {}
-    if (typeof window.phShowToast === "function") {
-      window.phShowToast(cleanMode === "auto" ? "تم ضبط التشغيل: تلقائي" : "تم ضبط التشغيل: يدوي");
-    }
-  };
-
-  window.phExtScheduleAudio = function(inp) {
-    const f = inp && inp.files && inp.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try { localStorage.setItem("ph_ext_schedule_audio", r.result); } catch (e) {}
-      if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-    };
-    r.readAsDataURL(f);
-  };
-
-  window.phExtPlayScheduleAudio = function() {
-    const srcAudio = localStorage.getItem("ph_ext_schedule_audio") || localStorage.getItem("ph_ext_audio") || "media/nasheed.mp4";
-    if (player) { try { player.pause(); } catch (e) {} }
-    player = new Audio(srcAudio);
-    player.play().catch(() => {});
-  };
-
-  window.phExtStopScheduleAudio = function() {
-    if (player) { try { player.pause(); player.currentTime = 0; } catch (e) {} }
-  };
-
-  window.phExtClearScheduleAudio = function() {
-    window.phExtStopScheduleAudio();
-    try { localStorage.removeItem("ph_ext_schedule_audio"); } catch (e) {}
-    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-  };
-
-  let lastPlayed = 0;
-  function onScheduleInput(target) {
-    const mode = localStorage.getItem("ph_ext_schedule_mode") || "manual";
-    if (mode !== "auto") return;
-    if (!target || !target.closest) return;
-    if (target.closest("#phExtraAdminBox")) return;
-    const inTable = !!target.closest("table");
-    const ph = (target.getAttribute && (target.getAttribute("placeholder") || target.getAttribute("aria-label") || "")) || "";
-    const isTime = target.type === "time" || /موعد|مواعيد|ساعة|ساعات|دقيقة|حضور|انصراف|توصيل|وقت/i.test(ph);
-    if (!inTable && !isTime) return;
-    const now = Date.now();
-    if (now - lastPlayed < 1100) return;
-    lastPlayed = now;
-    if (localStorage.getItem("ph_ext_schedule_audio")) {
-      window.phExtPlayScheduleAudio();
-    }
-  }
-
-  window.phExtSalawatImage = function(inp) {
-    const f = inp && inp.files && inp.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try { localStorage.setItem("ph_salawat_img", r.result); } catch (e) {}
-      const prev = document.getElementById("phSalawatAdminPreview");
-      const img = document.getElementById("phSalawatAdminImg");
-      if (prev && img) { img.src = r.result; prev.style.display = "block"; }
-      renderBanner();
-    };
-    r.readAsDataURL(f);
-  };
-
-  window.phExtSaveSalawat = function() {
-    const sched = document.getElementById("phSalawatSchedule");
-    const txt = document.getElementById("phSalawatText");
-    try {
-      if (sched) localStorage.setItem("ph_salawat_mode", sched.value);
-      if (txt) localStorage.setItem("ph_salawat_text", txt.value.trim());
-    } catch (e) {}
-    renderBanner();
-    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-  };
-
-  window.phExtClearSalawatImg = function() {
-    try { localStorage.removeItem("ph_salawat_img"); } catch (e) {}
-    const prev = document.getElementById("phSalawatAdminPreview");
-    if (prev) prev.style.display = "none";
-    renderBanner();
-    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-  };
-
-  window.phExtResetSalawat = function() {
-    try {
-      localStorage.setItem("ph_salawat_mode", "hidden");
-      localStorage.removeItem("ph_salawat_text");
-      localStorage.removeItem("ph_salawat_img");
-    } catch (e) {}
-    syncInputs();
-    renderBanner();
-    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-  };
-
-  function syncInputs() {
-    const modeSel = document.getElementById("phSchedulePlayMode");
-    if (modeSel) modeSel.value = localStorage.getItem("ph_ext_schedule_mode") || "manual";
-
-    const sched = document.getElementById("phSalawatSchedule");
-    const txt = document.getElementById("phSalawatText");
-    const prev = document.getElementById("phSalawatAdminPreview");
-    const img = document.getElementById("phSalawatAdminImg");
-
-    const mode = localStorage.getItem("ph_salawat_mode") || "always";
-    const savedTxt = localStorage.getItem("ph_salawat_text");
-    const savedImg = localStorage.getItem("ph_salawat_img");
-
-    if (sched) sched.value = mode;
-    if (txt) txt.value = (savedTxt !== null) ? savedTxt : DEFAULT_TEXT;
-    if (prev && img) {
-      if (savedImg) { img.src = savedImg; prev.style.display = "block"; }
-      else { prev.style.display = "none"; }
-    }
-  }
-
-  function renderBanner() {
-    let banner = document.getElementById("phPublicSalawatBanner");
-    const mode = localStorage.getItem("ph_salawat_mode") || "always";
-    const savedTxt = localStorage.getItem("ph_salawat_text");
-    const textToShow = (savedTxt !== null) ? savedTxt : DEFAULT_TEXT;
-    const imgToShow = localStorage.getItem("ph_salawat_img") || "";
-
-    const isFriday = (new Date().getDay() === 5);
-    const shouldShow = (mode === "always") || (mode === "friday" && isFriday);
-
-    if (!shouldShow || (!textToShow && !imgToShow)) {
-      if (banner) banner.style.display = "none";
-      return;
-    }
-
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "phPublicSalawatBanner";
-      banner.style.cssText = "max-width:680px;margin:12px auto;padding:14px 16px;background:linear-gradient(135deg,#4b0e1d,#2b060f);color:#fff;border-radius:18px;border:1px solid rgba(255,214,223,0.28);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.22);";
-      const anchor = document.querySelector("header, .container, main, body");
-      if (anchor && anchor !== document.body) anchor.insertAdjacentElement("afterbegin", banner);
-      else document.body.insertAdjacentElement("afterbegin", banner);
-    }
-
-    banner.innerHTML = "";
-    banner.style.display = "block";
-
-    if (textToShow) {
-      const p = document.createElement("div");
-      p.style.cssText = "font-weight:800;font-size:16px;line-height:1.6;color:#ffe6ec;";
-      p.textContent = textToShow;
-      banner.appendChild(p);
-    }
-    if (imgToShow) {
-      const im = document.createElement("img");
-      im.src = imgToShow;
-      im.style.cssText = "max-width:100%;max-height:220px;border-radius:14px;margin-top:10px;border:1px solid rgba(255,255,255,0.2);object-fit:contain;";
-      banner.appendChild(im);
-    }
-  }
-
-  function initAll() {
-    ensureVisible();
-    syncInputs();
-    renderBanner();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAll);
+function togglePasswordVisibility() {
+  const inp = document.getElementById("loginPassword");
+  const btn = document.getElementById("togglePassBtn");
+  if (inp.type === "password") {
+    inp.type = "text";
+    btn.textContent = "إخفاء";
   } else {
-    initAll();
+    inp.type = "password";
+    btn.textContent = "إظهار";
   }
-  window.addEventListener("load", () => {
-    initAll();
-    setTimeout(initAll, 300);
-    setTimeout(initAll, 900);
+}
+
+function handleLogin() {
+  const u = document.getElementById("loginUsername").value.trim();
+  const p = document.getElementById("loginPassword").value.trim();
+  const errEl = document.getElementById("loginError");
+  const cardEl = document.getElementById("loginScreen");
+
+  const matchedStaff = state.staff.find(
+    (s) => s.name.trim() === u && s.pass === p
+  );
+
+  if (matchedStaff) {
+    errEl.classList.add("hidden");
+    currentUser = matchedStaff;
+    playMediaData(state.loginSoundData);
+    showStaffScreen(true);
+    return;
+  }
+
+  if (p === state.adminPass && u.toLowerCase() === "admin") {
+    errEl.classList.add("hidden");
+    currentUser = { username: "admin", name: "الأدمن العام", pass: state.adminPass };
+    playMediaData(state.loginSoundData);
+    showStaffScreen(true);
+    return;
+  }
+
+  errEl.classList.remove("hidden");
+  cardEl.classList.remove("shake");
+  void cardEl.offsetWidth;
+  cardEl.classList.add("shake");
+}
+
+function logoutToLogin() {
+  currentUser = null;
+  document.getElementById("loginUsername").value = "";
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("staffScreen").classList.add("hidden");
+  document.getElementById("adminScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function showStaffScreen(showWelcome = false) {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("adminScreen").classList.add("hidden");
+  document.getElementById("staffScreen").classList.remove("hidden");
+
+  document.getElementById("currentStaffNameDisplay").textContent = currentUser.name;
+  document.getElementById("staffNameField").value = currentUser.name;
+
+  const banner = document.getElementById("welcomeBanner");
+  if (showWelcome) {
+    banner.classList.remove("hidden");
+    setTimeout(() => banner.classList.add("hidden"), 5000);
+  }
+
+  applyVisualAndAudioSettings();
+  initMonthDropdown();
+  renderStaffSheet();
+}
+
+function applyVisualAndAudioSettings() {
+  document.getElementById("dhikrText").textContent = state.dhikrText || "اللهم صلّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
+  const dhikrImg = document.getElementById("dhikrImg");
+  if (state.dhikrImgData) {
+    dhikrImg.src = state.dhikrImgData;
+    dhikrImg.classList.remove("hidden");
+  } else {
+    dhikrImg.classList.add("hidden");
+  }
+
+  const logoContainer = document.getElementById("staffLogoContainer");
+  const favicon = document.getElementById("dynamicFavicon");
+  if (state.logoData) {
+    logoContainer.innerHTML = `<img src="${state.logoData}" class="logo-box" alt="شعار الصيدلية" />`;
+    favicon.href = state.logoData;
+  } else {
+    logoContainer.innerHTML = `<div class="logo-box">PH</div>`;
+    favicon.href = "data:,";
+  }
+
+  const shell = document.getElementById("appShell");
+  if (state.innerBgData) {
+    shell.style.backgroundImage = `url(${state.innerBgData})`;
+    shell.style.backgroundSize = "cover";
+    shell.style.backgroundPosition = "center";
+  } else {
+    shell.style.backgroundImage = "";
+  }
+
+  if (state.outerBgData) {
+    document.body.style.backgroundImage = `url(${state.outerBgData})`;
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
+  } else {
+    document.body.style.backgroundImage = "";
+  }
+
+  const player = document.getElementById("adminMusicPlayer");
+  if (state.musicData) {
+    player.src = state.musicData;
+  } else {
+    player.removeAttribute("src");
+  }
+
+  document.getElementById("footerComplaintPhone").textContent = state.complaintPhone || "01033520518";
+}
+
+function initMonthDropdown() {
+  const sel = document.getElementById("monthSelect");
+  if (sel.options.length > 0) return;
+  const nowMonth = new Date().getMonth();
+  MONTHS_AR.forEach((m, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx + 1).padStart(2, "0");
+    opt.textContent = m;
+    if (idx === nowMonth) opt.selected = true;
+    sel.appendChild(opt);
   });
-  document.addEventListener("change", (e) => onScheduleInput(e.target), true);
-  document.addEventListener("input", (e) => {
-    if (e.target && typeof e.target.value === "string" && e.target.value.trim().length > 0) {
-      onScheduleInput(e.target);
-    }
-  }, true);
-  const mo = new MutationObserver(ensureVisible);
-  mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-})();
-</script>
+}
 
+function getMonthKey() {
+  const m = document.getElementById("monthSelect").value || "01";
+  const y = document.getElementById("yearInput").value || "2026";
+  return `${currentUser.name}__${y}-${m}`;
+}
 
-<div class="ph-bg-native-admin-card">
-<div class="ph-bg-admin-only-zone">
-<div class="ph-bg-admin-cards-only">
-<!-- LIVE_SYNC_CARD_START -->
-<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
-  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
-  <div style="font-size:12px;color:#f3c6d0;margin-bottom:10px;line-height:1.6;">
-    أي تغيير تحفظه هنا يحدّث التبويبات المفتوحة فوراً. وللمزامنة بين أجهزة مختلفة (أجهزتك وأجهزة الموظفين)، ضع رابط تخزين JSON مشترك (مثل رابط npoint.io) ثم اضغط تفعيل.
-  </div>
-  <div style="margin-bottom:10px;">
-    <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
-</div>
-</div>
-</div>
-</div>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" onclick="phSaveSyncEndpoint()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ وربط المزامنة</button>
-    <button type="button" onclick="phPushNowToStaff()" style="background:#b91c3c;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬆️ إرسال التحديث الآن</button>
-    <button type="button" onclick="phPullNowFromCloud()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬇️ جلب التحديث الآن</button>
-  </div>
-  <div id="phSyncStatusText" style="font-size:12px;color:#ffd6df;margin-top:8px;">الحالة: المزامنة المحلية مفعلة</div>
-</div>
-<!-- LIVE_SYNC_CARD_END -->
-
-
-<script id="phLiveStaffSyncJS">
-(function() {
-  const SYNC_KEYS = [
-    "ph_ext_schedule_mode",
-    "ph_ext_schedule_audio",
-    "ph_del_schedule_mode",
-    "ph_del_schedule_audio",
-    "ph_salawat_mode",
-    "ph_salawat_text",
-    "ph_salawat_img",
-    "ph_del_salawat_mode",
-    "ph_del_salawat_text",
-    "ph_del_salawat_img"
-  ];
-  const ENDPOINT_KEY = "ph_shared_sync_endpoint";
-  const LAST_TS_KEY = "ph_shared_sync_ts";
-  const bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("ph_pharmacy_live_sync") : null;
-
-  function setStatus(msg) {
-    const el = document.getElementById("phSyncStatusText");
-    if (el) el.textContent = "الحالة: " + msg;
-  }
-
-  function collectPayload() {
-    const data = {};
-    SYNC_KEYS.forEach(k => {
-      try {
-        const v = localStorage.getItem(k);
-        if (v !== null) data[k] = v;
-      } catch (e) {}
-    });
-    return {
-      updatedAt: Date.now(),
-      data: data
+function getMonthRecord() {
+  const key = getMonthKey();
+  if (!state.records[key]) {
+    state.records[key] = {
+      locked: false,
+      expenses: "",
+      notes: "",
+      days: {}
     };
   }
+  return state.records[key];
+}
 
-  function refreshAllUI() {
-    try {
-      const modeSel = document.getElementById("phSchedulePlayMode");
-      if (modeSel) modeSel.value = localStorage.getItem("ph_ext_schedule_mode") || "manual";
+function calcNetMinutes(inTime, outTime) {
+  if (!inTime || !outTime) return 0;
+  const [ih, im] = inTime.split(":").map(Number);
+  const [oh, om] = outTime.split(":").map(Number);
+  if ([ih, im, oh, om].some(Number.isNaN)) return 0;
+  let startMin = ih * 60 + im;
+  let endMin = oh * 60 + om;
+  if (endMin < startMin) endMin += 24 * 60;
+  return endMin - startMin;
+}
 
-      const delModeSel = document.getElementById("phDelSchedulePlayMode");
-      if (delModeSel) delModeSel.value = localStorage.getItem("ph_del_schedule_mode") || "manual";
+function formatHoursMinutes(totalMins) {
+  const h = Math.floor(totalMins / 60);
+  const m = totalMins % 60;
+  return `${String(h).padStart(2, "0")} : ${String(m).padStart(2, "0")}`;
+}
 
-      const sched = document.getElementById("phSalawatSchedule");
-      const txt = document.getElementById("phSalawatText");
-      const img = document.getElementById("phSalawatAdminImg");
-      const prev = document.getElementById("phSalawatAdminPreview");
-      if (sched) sched.value = localStorage.getItem("ph_salawat_mode") || "always";
-      const sTxt = localStorage.getItem("ph_salawat_text");
-      if (txt && sTxt !== null) txt.value = sTxt;
-      const sImg = localStorage.getItem("ph_salawat_img");
-      if (prev && img) {
-        if (sImg) { img.src = sImg; prev.style.display = "block"; }
-        else { prev.style.display = "none"; }
-      }
+function formatTimeByMode(hhmm) {
+  if (!hhmm) return "--:--";
+  const mode = document.getElementById("hourFormatSelect").value;
+  if (mode === "24") return hhmm;
+  const [h, m] = hhmm.split(":").map(Number);
+  const suffix = h >= 12 ? "م" : "ص";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${suffix}`;
+}
 
-      if (typeof window.phExtSaveSalawat === "function") {
-        // إعادة رسم البانر دون تكرار إشعار
-        const banner = document.getElementById("phPublicSalawatBanner");
-        const mode = localStorage.getItem("ph_salawat_mode") || "always";
-        const savedTxt = localStorage.getItem("ph_salawat_text");
-        const textToShow = (savedTxt !== null) ? savedTxt : "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
-        const imgToShow = localStorage.getItem("ph_salawat_img") || "";
-        const shouldShow = (mode === "always") || (mode === "friday" && new Date().getDay() === 5);
-        if (banner) {
-          if (!shouldShow || (!textToShow && !imgToShow)) {
-            banner.style.display = "none";
-          } else {
-            banner.style.display = "block";
-            banner.innerHTML = "";
-            if (textToShow) {
-              const p = document.createElement("div");
-              p.style.cssText = "font-weight:800;font-size:16px;line-height:1.6;color:#ffe6ec;";
-              p.textContent = textToShow;
-              banner.appendChild(p);
-            }
-            if (imgToShow) {
-              const im = document.createElement("img");
-              im.src = imgToShow;
-              im.style.cssText = "max-width:100%;max-height:220px;border-radius:14px;margin-top:10px;border:1px solid rgba(255,255,255,0.2);object-fit:contain;";
-              banner.appendChild(im);
-            }
-          }
-        }
-      }
-    } catch (e) {}
+function renderStaffSheet() {
+  const rec = getMonthRecord();
+  const m = Number(document.getElementById("monthSelect").value || 1);
+  const y = Number(document.getElementById("yearInput").value || 2026);
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  document.getElementById("expensesInput").value = rec.expenses || "";
+  document.getElementById("notesInput").value = rec.notes || "";
+  document.getElementById("expensesInput").disabled = rec.locked;
+  document.getElementById("notesInput").disabled = rec.locked;
+  document.getElementById("lockMonthBtn").textContent = rec.locked ? "تم قفل السجل" : "قفل السجل";
+
+  const tbody = document.getElementById("scheduleBody");
+  tbody.innerHTML = "";
+
+  let workedDays = 0;
+  let totalMinutes = 0;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(y, m - 1, d);
+    const dayName = dateObj.toLocaleDateString("ar-EG", { weekday: "short" });
+    const dateStr = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+    const entry = rec.days[d] || { inTime: "", outTime: "" };
+    const mins = calcNetMinutes(entry.inTime, entry.outTime);
+
+    if (entry.inTime || entry.outTime) workedDays++;
+    totalMinutes += mins;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${d}</td>
+      <td>${dayName}</td>
+      <td>${dateStr}</td>
+      <td><button type="button" class="secondary" ${rec.locked ? "disabled" : ""} onclick="openTimePicker(${d}, 'inTime', 'وقت الدخول')">${formatTimeByMode(entry.inTime)}</button></td>
+      <td><button type="button" class="secondary" ${rec.locked ? "disabled" : ""} onclick="openTimePicker(${d}, 'outTime', 'وقت الخروج')">${formatTimeByMode(entry.outTime)}</button></td>
+      <td>${mins > 0 ? formatHoursMinutes(mins) : "00 : 00"}</td>
+    `;
+    tbody.appendChild(tr);
   }
 
-  function applyPayload(payload) {
-    if (!payload || !payload.data) return;
-    const incomingTs = Number(payload.updatedAt || 0);
-    const currentTs = Number(localStorage.getItem(LAST_TS_KEY) || 0);
-    if (incomingTs && incomingTs <= currentTs) return;
+  document.getElementById("daysCountVal").textContent = workedDays;
+  document.getElementById("totalNetVal").textContent = formatHoursMinutes(totalMinutes);
+  saveState();
+}
 
-    let changed = false;
-    SYNC_KEYS.forEach(k => {
-      if (Object.prototype.hasOwnProperty.call(payload.data, k)) {
-        const nextVal = payload.data[k];
-        if (localStorage.getItem(k) !== nextVal) {
-          try { localStorage.setItem(k, nextVal); } catch (e) {}
-          changed = true;
-        }
-      }
-    });
+function openTimePicker(day, field, labelText) {
+  const rec = getMonthRecord();
+  if (rec.locked) return;
+  pickerContext = { day, field };
+  document.getElementById("timePickerTitle").textContent = `${labelText} — يوم ${day}`;
 
-    if (incomingTs) {
-      try { localStorage.setItem(LAST_TS_KEY, String(incomingTs)); } catch (e) {}
-    }
-    if (changed) {
-      refreshAllUI();
-    }
+  const currentVal = rec.days[day]?.[field] || "06:00";
+  const [h, m] = currentVal.split(":").map(Number);
+  pickerPeriod = h >= 12 ? "PM" : "AM";
+  setPeriod(pickerPeriod);
+  document.getElementById("tpHour").value = String(h).padStart(2, "0");
+  document.getElementById("tpMinute").value = String(m).padStart(2, "0");
+  document.getElementById("timePickerModal").classList.remove("hidden");
+}
+
+function setPeriod(p) {
+  pickerPeriod = p;
+  document.getElementById("periodAMBtn").className = p === "AM" ? "" : "secondary";
+  document.getElementById("periodPMBtn").className = p === "PM" ? "" : "secondary";
+}
+
+function closeTimePicker() {
+  document.getElementById("timePickerModal").classList.add("hidden");
+  pickerContext = null;
+}
+
+function confirmTimeValue() {
+  if (!pickerContext) return;
+  let h = Number(document.getElementById("tpHour").value);
+  let m = Number(document.getElementById("tpMinute").value);
+  if (Number.isNaN(h)) h = 6;
+  if (Number.isNaN(m)) m = 0;
+  h = Math.max(0, Math.min(23, h));
+  m = Math.max(0, Math.min(59, m));
+
+  const formatted = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const rec = getMonthRecord();
+  if (!rec.days[pickerContext.day]) rec.days[pickerContext.day] = { inTime: "", outTime: "" };
+  rec.days[pickerContext.day][pickerContext.field] = formatted;
+
+  playMediaData(state.typingSoundData);
+  saveState();
+  closeTimePicker();
+  renderStaffSheet();
+}
+
+function clearTimeValue() {
+  if (!pickerContext) return;
+  const rec = getMonthRecord();
+  if (!rec.days[pickerContext.day]) rec.days[pickerContext.day] = { inTime: "", outTime: "" };
+  rec.days[pickerContext.day][pickerContext.field] = "";
+  saveState();
+  closeTimePicker();
+  renderStaffSheet();
+}
+
+function saveMonthMeta() {
+  const rec = getMonthRecord();
+  if (rec.locked) return;
+  rec.expenses = document.getElementById("expensesInput").value;
+  rec.notes = document.getElementById("notesInput").value;
+  saveState();
+}
+
+function clearCurrentMonth() {
+  const rec = getMonthRecord();
+  if (rec.locked) return;
+  rec.days = {};
+  rec.expenses = "";
+  rec.notes = "";
+  saveState();
+  renderStaffSheet();
+}
+
+function toggleLockMonth() {
+  const rec = getMonthRecord();
+  rec.locked = !rec.locked;
+  saveState();
+  renderStaffSheet();
+}
+
+function sendReportWhatsApp() {
+  const rec = getMonthRecord();
+  const mText = document.getElementById("monthSelect").selectedOptions[0]?.textContent || "";
+  const yText = document.getElementById("yearInput").value;
+  const daysCount = document.getElementById("daysCountVal").textContent;
+  const totalNet = document.getElementById("totalNetVal").textContent;
+  const msg = encodeURIComponent(
+    `تقرير ساعات العمل - صيدلية الدكتور محمد\nالموظف: ${currentUser.name}\nالشهر: ${mText} ${yText}\nأيام العمل: ${daysCount}\nإجمالي الساعات الصافية: ${totalNet}\nسحب مصاريف: ${rec.expenses || 0}\nملاحظات: ${rec.notes || "-"}`
+  );
+  const phone = (state.reportPhone || "201066044117").replace(/\D/g, "");
+  window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+}
+
+function openComplaintWhatsApp() {
+  const phone = (state.complaintPhone || "201033520518").replace(/\D/g, "");
+  const msg = encodeURIComponent(`مرحباً، بخصوص التطبيق أو تغيير الباسورد والاسم للموظف: ${currentUser.name}`);
+  window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+}
+
+/* قسم الأدمن */
+function openAdminModal() {
+  document.getElementById("adminModalPassInput").value = "";
+  document.getElementById("adminModalError").classList.add("hidden");
+  document.getElementById("adminPassModal").classList.remove("hidden");
+}
+
+function closeAdminModal() {
+  document.getElementById("adminPassModal").classList.add("hidden");
+}
+
+function verifyAdminModal() {
+  const val = document.getElementById("adminModalPassInput").value.trim();
+  if (val === state.adminPass) {
+    closeAdminModal();
+    openAdminScreen();
+  } else {
+    document.getElementById("adminModalError").classList.remove("hidden");
   }
+}
 
-  function broadcastLocalUpdate() {
-    const payload = collectPayload();
-    try { localStorage.setItem(LAST_TS_KEY, String(payload.updatedAt)); } catch (e) {}
-    if (bc) {
-      try { bc.postMessage(payload); } catch (e) {}
-    }
-    const ep = localStorage.getItem(ENDPOINT_KEY);
-    if (ep) {
-      fetch(ep, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).then(() => setStatus("تمت المزامنة السحابية مع الموظفين"))
-        .catch(() => setStatus("تعذر الإرسال للسحابة - تحقق من الرابط"));
-    }
-  }
+function openAdminScreen() {
+  document.getElementById("staffScreen").classList.add("hidden");
+  document.getElementById("adminScreen").classList.remove("hidden");
 
-  window.phSaveSyncEndpoint = function() {
-    const inp = document.getElementById("phSyncEndpointInput");
-    const url = inp ? inp.value.trim() : "";
-    try {
-      if (url) localStorage.setItem(ENDPOINT_KEY, url);
-      else localStorage.removeItem(ENDPOINT_KEY);
-    } catch (e) {}
-    setStatus(url ? "تم حفظ رابط المزامنة السحابية" : "تم إيقاف المزامنة السحابية");
-    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-    if (url) window.phPushNowToStaff();
-  };
+  document.getElementById("cfgReportPhone").value = state.reportPhone || "";
+  document.getElementById("cfgComplaintPhone").value = state.complaintPhone || "";
+  document.getElementById("cfgAdminPass").value = state.adminPass || "";
+  document.getElementById("dhikrInput").value = state.dhikrText || "";
+  renderStaffAdminList();
+}
 
-  window.phPushNowToStaff = function() {
-    broadcastLocalUpdate();
-    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
-  };
+function exitAdminToStaff() {
+  document.getElementById("adminScreen").classList.add("hidden");
+  showStaffScreen(false);
+}
 
-  window.phPullNowFromCloud = function() {
-    const ep = localStorage.getItem(ENDPOINT_KEY);
-    if (!ep) {
-      refreshAllUI();
-      setStatus("تم تحديث البيانات المحلية");
-      return;
-    }
-    fetch(ep, { cache: "no-store" })
-      .then(r => r.json())
-      .then(json => {
-        const payload = (json && json.data) ? json : (json && json.record && json.record.data ? json.record : null);
-        if (payload) applyPayload(payload);
-        setStatus("تم جلب أحدث تحديث للموظفين");
-      })
-      .catch(() => setStatus("تعذر جلب التحديث من السحابة"));
-  };
-
-  // الاستماع لأي تغيير في التبويبات الأخرى على نفس الجهاز
-  window.addEventListener("storage", (e) => {
-    if (SYNC_KEYS.includes(e.key) || e.key === LAST_TS_KEY) {
-      refreshAllUI();
-    }
+function renderStaffAdminList() {
+  const box = document.getElementById("staffAdminList");
+  box.innerHTML = "";
+  state.staff.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.style.marginBottom = "6px";
+    row.innerHTML = `
+      <span style="min-width: 150px;">${s.name}</span>
+      <span style="min-width: 90px; color: var(--muted);">باسورد: ${s.pass}</span>
+      <button type="button" class="secondary" onclick="fillStaffForm(${i})">تعديل</button>
+      <button type="button" class="danger" onclick="deleteStaff(${i})">حذف</button>
+    `;
+    box.appendChild(row);
   });
-  if (bc) {
-    bc.onmessage = (ev) => applyPayload(ev.data);
+}
+
+function fillStaffForm(index) {
+  const s = state.staff[index];
+  if (!s) return;
+  document.getElementById("newStaffName").value = s.name;
+  document.getElementById("newStaffPass").value = s.pass;
+}
+
+function addOrUpdateStaff() {
+  const name = document.getElementById("newStaffName").value.trim();
+  const pass = document.getElementById("newStaffPass").value.trim();
+  if (!name || !pass) return;
+  const idx = state.staff.findIndex((s) => s.name === name);
+  if (idx >= 0) {
+    state.staff[idx].pass = pass;
+  } else {
+    state.staff.push({ username: name, name, pass });
   }
+  document.getElementById("newStaffName").value = "";
+  document.getElementById("newStaffPass").value = "";
+  saveState();
+  renderStaffAdminList();
+}
 
-  // ربط أزرار الحفظ والتعديل بحيث تبث التحديث تلقائياً
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const txt = (btn.textContent || "");
-    if (txt.includes("حفظ") || txt.includes("إلغاء") || txt.includes("مسح")) {
-      setTimeout(broadcastLocalUpdate, 120);
-    }
-  });
+function deleteStaff(index) {
+  state.staff.splice(index, 1);
+  saveState();
+  renderStaffAdminList();
+}
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const inp = document.getElementById("phSyncEndpointInput");
-    const savedEp = localStorage.getItem(ENDPOINT_KEY);
-    if (inp && savedEp) inp.value = savedEp;
-    if (savedEp) {
-      setStatus("المزامنة السحابية نشطة");
-      window.phPullNowFromCloud();
-      setInterval(window.phPullNowFromCloud, 8000);
-    }
-  });
-})();
+async function saveLogoSetting() {
+  const file = document.getElementById("logoFileInput").files[0];
+  if (file) state.logoData = await fileToDataUrl(file);
+  saveState();
+  applyVisualAndAudioSettings();
+}
+
+async function saveLoginSoundSetting() {
+  const file = document.getElementById("loginMediaInput").files[0];
+  if (file) state.loginSoundData = await fileToDataUrl(file);
+  saveState();
+}
+
+async function saveAudioAndMusicSettings() {
+  const typFile = document.getElementById("typingSoundInput").files[0];
+  const musFile = document.getElementById("musicFileInput").files[0];
+  if (typFile) state.typingSoundData = await fileToDataUrl(typFile);
+  if (musFile) state.musicData = await fileToDataUrl(musFile);
+  saveState();
+  applyVisualAndAudioSettings();
+}
+
+async function saveDhikrSetting() {
+  state.dhikrText = document.getElementById("dhikrInput").value.trim() || "اللهم صلّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
+  const imgFile = document.getElementById("dhikrImgInput").files[0];
+  if (imgFile) state.dhikrImgData = await fileToDataUrl(imgFile);
+  saveState();
+  applyVisualAndAudioSettings();
+}
+
+async function saveAllAdminSettings() {
+  state.reportPhone = document.getElementById("cfgReportPhone").value.trim() || "201066044117";
+  state.complaintPhone = document.getElementById("cfgComplaintPhone").value.trim() || "201033520518";
+  const newPass = document.getElementById("cfgAdminPass").value.trim();
+  if (newPass) state.adminPass = newPass;
+
+  const logoFile = document.getElementById("logoFileInput").files[0];
+  const loginFile = document.getElementById("loginMediaInput").files[0];
+  const typFile = document.getElementById("typingSoundInput").files[0];
+  const musFile = document.getElementById("musicFileInput").files[0];
+  const dhikrImg = document.getElementById("dhikrImgInput").files[0];
+  const innerBg = document.getElementById("innerBgInput").files[0];
+  const outerBg = document.getElementById("outerBgInput").files[0];
+
+  if (logoFile) state.logoData = await fileToDataUrl(logoFile);
+  if (loginFile) state.loginSoundData = await fileToDataUrl(loginFile);
+  if (typFile) state.typingSoundData = await fileToDataUrl(typFile);
+  if (musFile) state.musicData = await fileToDataUrl(musFile);
+  if (dhikrImg) state.dhikrImgData = await fileToDataUrl(dhikrImg);
+  if (innerBg) state.innerBgData = await fileToDataUrl(innerBg);
+  if (outerBg) state.outerBgData = await fileToDataUrl(outerBg);
+
+  const dhikrVal = document.getElementById("dhikrInput").value.trim();
+  if (dhikrVal) state.dhikrText = dhikrVal;
+
+  saveState();
+  applyVisualAndAudioSettings();
+  alert("تم حفظ كل تغييرات الأدمن بنجاح.");
+}
+
+applyVisualAndAudioSettings();
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<script id="phBurgundyFinalFixJS">
-(function() {
-  var lastEmployeeName = "";
-  var adminIsOpen = false;
-  var badgeTimeout = null;
-  var toastShownForCurrentLogin = false;
-
-  function forceFreshLoginOnRefresh() {
-    toastShownForCurrentLogin = false;
-    try {
-      localStorage.removeItem("burgundy_unlocked_user");
-      localStorage.removeItem("burgundy_unlocked_admin");
-      sessionStorage.clear();
-    } catch (e) {}
-
-    var pwds = document.querySelectorAll("input[type='password']");
-    for (var i = 0; i < pwds.length; i++) {
-      pwds[i].value = "";
-    }
-  }
-
-  function sanitizeName(raw) {
-    if (!raw) return "";
-    var s = String(raw).trim();
-    if (!s || /^(--|اختر|اختار|select|admin|أدمن|عام)/i.test(s)) return "";
-    var parts = s.split(new RegExp("\s*[—\-\|]\s*"));
-    if (parts.length > 1) {
-      return parts.slice(1).join(" ").trim() || parts[0].trim();
-    }
-    return s;
-  }
-
-  function captureEmployeeName() {
-    var selects = document.querySelectorAll("select");
-    for (var i = 0; i < selects.length; i++) {
-      var sel = selects[i];
-      var opt = sel.selectedOptions && sel.selectedOptions[0];
-      var txt = (opt && opt.textContent) || sel.value || "";
-      var n = sanitizeName(txt);
-      if (n) {
-        lastEmployeeName = n;
-        return n;
-      }
-    }
-
-    var inputs = document.querySelectorAll("input[type='text'], input:not([type])");
-    for (var j = 0; j < inputs.length; j++) {
-      var inp = inputs[j];
-      if (inp.type === "password") continue;
-      var meta = ((inp.placeholder || "") + " " + (inp.name || "") + " " + (inp.id || "")).toLowerCase();
-      if (/اسم|name|user|employee|staff|موظف|كابتن/.test(meta) && inp.value && inp.value.trim()) {
-        var n2 = sanitizeName(inp.value);
-        if (n2) {
-          lastEmployeeName = n2;
-          return n2;
-        }
-      }
-    }
-
-    return lastEmployeeName;
-  }
-
-  function displayGreenToast(empName) {
-    var name = empName || captureEmployeeName() || "الموظف";
-    var msg = "✅ تم تسجيل الدخول بنجاح — مرحباً " + name;
-
-    var el = document.getElementById("phGreenSuccessToast");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "phGreenSuccessToast";
-      el.style.cssText = [
-        "position:fixed",
-        "top:16px",
-        "left:50%",
-        "transform:translateX(-50%)",
-        "z-index:2147483647",
-        "background:linear-gradient(135deg,#198754,#146c43)",
-        "color:#ffffff",
-        "padding:12px 22px",
-        "border-radius:14px",
-        "font-weight:800",
-        "font-size:15px",
-        "box-shadow:0 8px 24px rgba(0,0,0,0.4)",
-        "border:1px solid rgba(255,255,255,0.3)",
-        "text-align:center",
-        "max-width:92vw",
-        "pointer-events:none"
-      ].join(";");
-      document.body.appendChild(el);
-    }
-
-    el.textContent = msg;
-    el.style.display = "block";
-    el.style.opacity = "1";
-
-    if (badgeTimeout) clearTimeout(badgeTimeout);
-    badgeTimeout = setTimeout(function() {
-      if (el) el.style.display = "none";
-    }, 3500);
-  }
-
-  function getSyncCardContainer() {
-    var inp = document.getElementById("phSyncEndpointInput");
-    if (!inp) return null;
-    var cur = inp.parentElement;
-    while (cur && cur !== document.body) {
-      var st = window.getComputedStyle(cur);
-      var bg = st.backgroundColor || "";
-      var hasBorder = st.borderRadius && st.borderRadius !== "0px";
-      var hasStyledBg = bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent";
-      if ((hasStyledBg || hasBorder) && cur.offsetHeight < 900) {
-        return cur;
-      }
-      cur = cur.parentElement;
-    }
-    return inp.parentElement;
-  }
-
-  function checkIfAdminPanelIsVisible() {
-    var syncCard = getSyncCardContainer();
-    var nodes = document.querySelectorAll("div, section, aside, dialog, [role='dialog']");
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (!n || n === document.body || n === document.documentElement) continue;
-      if (syncCard && (n === syncCard || n.contains(syncCard))) continue;
-      var txt = (n.innerText || n.textContent || "");
-      if (txt.indexOf("إدارة الموظفين") !== -1 || txt.indexOf("إضافة موظف") !== -1 || txt.indexOf("لوحة تحكم الأدمن") !== -1) {
-        var st = window.getComputedStyle(n);
-        var r = n.getBoundingClientRect();
-        if (st.display !== "none" && st.visibility !== "hidden" && parseFloat(st.opacity || "1") > 0.05 && r.height > 100 && r.width > 120) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  function applySyncCardVisibility() {
-    var card = getSyncCardContainer();
-    if (!card) return;
-    card.classList.add("ph-sync-only-admin");
-
-    var openNow = checkIfAdminPanelIsVisible() || adminIsOpen;
-    if (openNow) {
-      document.body.classList.add("ph-admin-open-now");
-      card.style.setProperty("display", "block", "important");
-      card.style.setProperty("visibility", "visible", "important");
-    } else {
-      document.body.classList.remove("ph-admin-open-now");
-      card.style.setProperty("display", "none", "important");
-      card.style.setProperty("visibility", "hidden", "important");
-    }
-  }
-
-  forceFreshLoginOnRefresh();
-
-  document.addEventListener("DOMContentLoaded", function() {
-    forceFreshLoginOnRefresh();
-    applySyncCardVisibility();
-    setTimeout(applySyncCardVisibility, 150);
-  });
-
-  document.addEventListener("change", function() {
-    captureEmployeeName();
-    setTimeout(applySyncCardVisibility, 50);
-  }, true);
-
-  document.addEventListener("click", function(e) {
-    var nameAtClick = captureEmployeeName();
-    var target = e.target;
-    var btn = target && target.closest ? target.closest("button, input[type='submit'], a") : null;
-    var btnTxt = btn ? ((btn.textContent || "") + " " + (btn.value || "")).trim() : "";
-
-    if (btn && btn.id === "toggleAdminBtn") {
-      setTimeout(function() {
-        adminIsOpen = checkIfAdminPanelIsVisible();
-        if (!adminIsOpen) {
-          var card = getSyncCardContainer();
-          adminIsOpen = card ? (card.style.display === "none" ? true : false) : false;
-        }
-        applySyncCardVisibility();
-      }, 70);
-      return;
-    }
-
-    if (/دخول|تسجيل|login|enter|sign\s*in/i.test(btnTxt)) {
-      var pwd = document.querySelector("input[type='password']");
-      if (pwd && pwd.value && pwd.value.trim().length > 0) {
-        toastShownForCurrentLogin = false;
-        setTimeout(function() {
-          if (!toastShownForCurrentLogin) {
-            toastShownForCurrentLogin = true;
-            displayGreenToast(nameAtClick);
-          }
-          applySyncCardVisibility();
-        }, 180);
-      }
-    }
-
-    setTimeout(applySyncCardVisibility, 100);
-    setTimeout(applySyncCardVisibility, 300);
-  }, true);
-})();
-</script>
-
-<div id="phBurgundyMiniAudioPlayerCard">
-  <div class="ph-bg-mp-top">
-    <div class="ph-bg-mp-info">
-      <div id="phBgMpTitle" class="ph-bg-mp-title">🎵 صوت المواعيد المخصص</div>
-      <div id="phBgMpSub" class="ph-bg-mp-sub">جاهزة للتشغيل مباشرة من الصفحة</div>
-    </div>
-    <button type="button" id="phBgMpToggleBtn" class="ph-bg-mp-playbtn" aria-label="تشغيل أو إيقاف">▶</button>
-  </div>
-  <div class="ph-bg-mp-bar-wrap">
-    <span id="phBgMpTime" class="ph-bg-mp-time">0:00 / 0:00</span>
-    <input type="range" id="phBgMpSlider" class="ph-bg-mp-slider" min="0" max="100" value="0" step="0.1">
-  </div>
-</div>
-
-
-<script id="phBurgundyAudioSuiteJS">
-(function() {
-  var K_SRC = "ph_bg_entry_audio_src_v1";
-  var K_NAME = "ph_bg_entry_audio_name_v1";
-  var K_MODE = "ph_bg_entry_audio_mode_v1";
-  var K_VER = "ph_bg_entry_audio_ver_v1";
-
-  var audio = new Audio();
-  var lastLoadedSrc = "";
-  var isSeeking = false;
-
-  function formatSec(sec) {
-    if (!isFinite(sec) || sec < 0) return "0:00";
-    var total = Math.floor(sec);
-    var m = Math.floor(total / 60);
-    var s = total % 60;
-    return m + ":" + (s < 10 ? "0" : "") + s;
-  }
-
-  function findDaysAnchor() {
-    var byId = document.getElementById("daysCountText");
-    if (byId) {
-      var card = byId.closest(".card, .box, .panel, section, div");
-      if (card && card.parentElement) return card;
-    }
-    var nodes = Array.from(document.querySelectorAll("div, section, article"));
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (!el || el.id === "phBurgundyMiniAudioPlayerCard" || el.contains(document.getElementById("phBurgundyMiniAudioPlayerCard"))) continue;
-      var txt = (el.innerText || el.textContent || "").trim();
-      if (txt.indexOf("أيام العمل المسجلة") !== -1 && txt.length < 250) {
-        var hasSmaller = Array.from(el.querySelectorAll("div, section, article")).some(function(ch) {
-          return ch !== el && (ch.innerText || ch.textContent || "").indexOf("أيام العمل المسجلة") !== -1;
-        });
-        if (!hasSmaller) return el;
-      }
-    }
-    return null;
-  }
-
-  function placePlayerAboveDays() {
-    var card = document.getElementById("phBurgundyMiniAudioPlayerCard");
-    if (!card) return;
-    var target = findDaysAnchor();
-    if (target && target.parentElement) {
-      if (card.nextElementSibling !== target || card.parentElement !== target.parentElement) {
-        target.parentElement.insertBefore(card, target);
-      }
-    }
-  }
-
-  function syncPlayerFromStorage() {
-    var card = document.getElementById("phBurgundyMiniAudioPlayerCard");
-    var titleEl = document.getElementById("phBgMpTitle");
-    if (!card) return;
-
-    var src = "";
-    var name = "";
-    try {
-      src = localStorage.getItem(K_SRC) || localStorage.getItem("ph_del_entry_audio_src_v1") || "";
-      name = localStorage.getItem(K_NAME) || localStorage.getItem("ph_del_entry_audio_name_v1") || "";
-    } catch (e) {}
-
-    if (!src) {
-      card.classList.remove("has-audio");
-      card.style.display = "none";
-      audio.pause();
-      lastLoadedSrc = "";
-      return;
-    }
-
-    card.classList.add("has-audio");
-    card.style.display = "block";
-    if (titleEl) {
-      titleEl.textContent = name ? ("🎵 " + name) : "🎵 صوت المواعيد المخصص";
-    }
-
-    if (src !== lastLoadedSrc) {
-      lastLoadedSrc = src;
-      audio.src = src;
-      audio.load();
-    }
-  }
-
-  function findCancelAudioButton() {
-    var btns = Array.from(document.querySelectorAll("button"));
-    return btns.find(function(b) {
-      if (!b || b.id === "phBgSaveAudioChangesBtn") return false;
-      var t = (b.textContent || "").trim();
-      return t.indexOf("إلغاء الصوت") !== -1;
-    }) || null;
-  }
-
-  function saveAudioChangesForStaff() {
-    var cancelBtn = findCancelAudioButton();
-    var card = cancelBtn ? cancelBtn.closest(".card, div, section") : null;
-    var fileInp = card ? card.querySelector("input[type='file']") : document.querySelector("input[type='file'][accept*='audio']");
-    var modeSel = card ? card.querySelector("select") : null;
-    var modeVal = modeSel ? modeSel.value : "manual";
-
-    function finalize(fileName) {
-      var ver = String(Date.now());
-      try {
-        localStorage.setItem(K_MODE, modeVal);
-        if (fileName) localStorage.setItem(K_NAME, fileName);
-        localStorage.setItem(K_VER, ver);
-      } catch (e) {}
-
-      var statusEl = card ? Array.from(card.querySelectorAll("div, small, span")).find(function(el) {
-        return (el.textContent || "").indexOf("الحالة") !== -1;
-      }) : null;
-      if (statusEl) {
-        statusEl.textContent = "الحالة: تم حفظ التغيرات وتحديث الصوت عند الموظفين";
-      }
-
-      // إرسال سحابي لو في رابط مزامنة محفوظ
-      var syncUrl = "";
-      try {
-        syncUrl = localStorage.getItem("ph_del_suite_sync_url_v1") || localStorage.getItem("ph_del_sync_endpoint_v1") || "";
-      } catch (e) {}
-
-      if (syncUrl && /^https?:\/\//i.test(syncUrl)) {
-        var payload = {};
-        try {
-          payload = {
-            updatedAt: Date.now(),
-            audioSrc: localStorage.getItem(K_SRC) || "",
-            audioName: localStorage.getItem(K_NAME) || "",
-            audioMode: modeVal,
-            audioVer: ver
-          };
-        } catch (e) {}
-        fetch(syncUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }).catch(function() {});
-      }
-
-      syncPlayerFromStorage();
-    }
-
-    var f = fileInp && fileInp.files && fileInp.files[0];
-    if (f) {
-      var reader = new FileReader();
-      reader.onload = function(ev) {
-        try {
-          localStorage.setItem(K_SRC, ev.target.result);
-        } catch (e) {}
-        finalize(f.name);
-      };
-      reader.readAsDataURL(f);
-    } else {
-      var prevName = "";
-      try { prevName = localStorage.getItem(K_NAME) || ""; } catch (e) {}
-      finalize(prevName);
-    }
-  }
-
-  function ensureSaveAudioButtonNextToCancel() {
-    if (document.getElementById("phBgSaveAudioChangesBtn")) return;
-    var cancelBtn = findCancelAudioButton();
-    if (!cancelBtn || !cancelBtn.parentElement) return;
-
-    var saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.id = "phBgSaveAudioChangesBtn";
-    saveBtn.textContent = "حفظ التغيرات";
-    saveBtn.addEventListener("click", saveAudioChangesForStaff);
-    cancelBtn.insertAdjacentElement("afterend", saveBtn);
-  }
-
-  function bindPlayerControls() {
-    var btn = document.getElementById("phBgMpToggleBtn");
-    var slider = document.getElementById("phBgMpSlider");
-    var timeEl = document.getElementById("phBgMpTime");
-    var subEl = document.getElementById("phBgMpSub");
-
-    if (btn && !btn.dataset.b) {
-      btn.dataset.b = "1";
-      btn.addEventListener("click", function() {
-        syncPlayerFromStorage();
-        if (!audio.src) return;
-        if (audio.paused) {
-          audio.play().catch(function() {});
-        } else {
-          audio.pause();
-        }
-      });
-    }
-
-    if (slider && !slider.dataset.b) {
-      slider.dataset.b = "1";
-      slider.addEventListener("input", function() {
-        isSeeking = true;
-        if (isFinite(audio.duration) && audio.duration > 0) {
-          audio.currentTime = (Number(slider.value) / 100) * audio.duration;
-        }
-      });
-      slider.addEventListener("change", function() {
-        isSeeking = false;
-      });
-    }
-
-    if (!audio.dataset.b) {
-      audio.dataset.b = "1";
-      audio.addEventListener("play", function() {
-        if (btn) btn.textContent = "❚❚";
-        if (subEl) subEl.textContent = "جاري التشغيل الآن...";
-      });
-      audio.addEventListener("pause", function() {
-        if (btn) btn.textContent = "▶";
-        if (subEl) subEl.textContent = "جاهزة للتشغيل مباشرة من الصفحة";
-      });
-      audio.addEventListener("ended", function() {
-        if (btn) btn.textContent = "▶";
-        if (slider) slider.value = "0";
-        if (subEl) subEl.textContent = "جاهزة للتشغيل مباشرة من الصفحة";
-      });
-      audio.addEventListener("timeupdate", function() {
-        if (timeEl) {
-          timeEl.textContent = formatSec(audio.currentTime) + " / " + formatSec(audio.duration);
-        }
-        if (!isSeeking && slider && isFinite(audio.duration) && audio.duration > 0) {
-          slider.value = String((audio.currentTime / audio.duration) * 100);
-        }
-      });
-      audio.addEventListener("loadedmetadata", function() {
-        if (timeEl) {
-          timeEl.textContent = formatSec(audio.currentTime) + " / " + formatSec(audio.duration);
-        }
-      });
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    bindPlayerControls();
-    placePlayerAboveDays();
-    ensureSaveAudioButtonNextToCancel();
-    syncPlayerFromStorage();
-    setInterval(function() {
-      placePlayerAboveDays();
-      ensureSaveAudioButtonNextToCancel();
-      syncPlayerFromStorage();
-    }, 550);
-  });
-})();
-</script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<script id="phBurgundyStrictIsolationJS">
-(function() {
-  function verifyAdminAccess() {
-    var sel = document.querySelector("select");
-    if (sel && sel.value && sel.value.indexOf("الأدمن") !== -1) return true;
-    var pass = document.getElementById("cfgAdminPass");
-    if (pass && pass.offsetParent !== null) return true;
-    var btns = Array.from(document.querySelectorAll("button"));
-    var isLogoutVisible = btns.some(function(b){
-      var txt = (b.textContent || "").trim();
-      return (txt.indexOf("خروج") !== -1 || txt.indexOf("تسجيل خروج") !== -1) && b.offsetParent !== null;
-    });
-    if (isLogoutVisible) return true;
-    return false;
-  }
-
-  function enforceIsolation() {
-    var isAdmin = verifyAdminAccess();
-    document.body.classList.toggle("ph-bg-admin-mode-active", isAdmin);
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    enforceIsolation();
-    setInterval(enforceIsolation, 300);
-    document.addEventListener("change", function() { setTimeout(enforceIsolation, 50); });
-    document.addEventListener("click", function() { setTimeout(enforceIsolation, 100); });
-  });
-})();
-</script>
-
 </body>
 </html>
