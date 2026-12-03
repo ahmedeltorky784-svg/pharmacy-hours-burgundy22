@@ -1861,67 +1861,79 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<style id="forceHideExtraAdminBoxCSS">
-  #phExtraAdminBox.ph-force-hidden {
+
+
+
+
+<style id="phStrictAdminBoxCSS">
+  #phExtraAdminBox {
     display: none !important;
   }
-  #phExtraAdminBox.ph-force-shown {
+  #phExtraAdminBox.ph-visible-in-admin {
     display: block !important;
   }
 </style>
-<script id="showExtraBoxOnlyInAdminJS">
+<script id="phStrictAdminBoxJS">
 (function() {
-  function getBox() {
-    return document.getElementById("phExtraAdminBox");
+  function findAdminContainer() {
+    const fullPanel = document.getElementById("phFullAdminPanel");
+    if (fullPanel) return fullPanel;
+
+    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
+    // البحث عن حاوية لوحة الأدمن التي تحتوي على "تحكم الأدمن الكامل" أو "إخفاء اللوحة"
+    const match = all.find(el => {
+      if (el.id === "phExtraAdminBox" || el.contains(document.getElementById("phExtraAdminBox"))) return false;
+      const t = (el.textContent || "");
+      return (t.includes("تحكم الأدمن الكامل") || t.includes("إخفاء اللوحة")) && el.children.length > 0;
+    });
+    return match || null;
   }
 
-  function hasVisibleAdminSection() {
+  function isAdminOpen() {
     const fullPanel = document.getElementById("phFullAdminPanel");
-    if (fullPanel && window.getComputedStyle(fullPanel).display !== "none") {
-      return true;
-    }
-    const nodes = Array.from(document.querySelectorAll("div, section, aside, form, h1, h2, h3, h4"));
-    return nodes.some(el => {
-      const box = getBox();
-      if (!box || el === box || box.contains(el)) return false;
+    if (fullPanel && window.getComputedStyle(fullPanel).display !== "none") return true;
+
+    const all = Array.from(document.querySelectorAll("div, section, aside, form"));
+    return all.some(el => {
+      if (el.id === "phExtraAdminBox") return false;
       const t = (el.textContent || "");
       if (!t.includes("تحكم الأدمن الكامل") && !t.includes("إخفاء اللوحة")) return false;
       const st = window.getComputedStyle(el);
       const r = el.getBoundingClientRect();
-      return st.display !== "none" && st.visibility !== "hidden" && r.height > 20;
+      return st.display !== "none" && st.visibility !== "hidden" && r.height > 60;
     });
   }
 
-  function applyState() {
-    const box = getBox();
+  function placeAndSync() {
+    const box = document.getElementById("phExtraAdminBox");
     if (!box) return;
-    const show = hasVisibleAdminSection();
-    box.classList.toggle("ph-force-shown", show);
-    box.classList.toggle("ph-force-hidden", !show);
-    box.style.setProperty("display", show ? "block" : "none", "important");
+
+    const target = findAdminContainer();
+    if (target && box.parentElement !== target) {
+      target.appendChild(box);
+    }
+
+    const open = isAdminOpen();
+    box.classList.toggle("ph-visible-in-admin", open);
+    box.style.setProperty("display", open ? "block" : "none", "important");
   }
 
-  applyState();
-  window.addEventListener("DOMContentLoaded", applyState);
+  placeAndSync();
+  window.addEventListener("DOMContentLoaded", placeAndSync);
   window.addEventListener("load", () => {
-    applyState();
-    setTimeout(applyState, 300);
-    setTimeout(applyState, 1000);
+    placeAndSync();
+    setTimeout(placeAndSync, 250);
+    setTimeout(placeAndSync, 800);
+    setTimeout(placeAndSync, 2000);
   });
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button, a, [role='button']");
-    if (btn) {
-      const txt = (btn.textContent || "").trim();
-      if (txt.includes("لوحة الأدمن") || txt.includes("إخفاء اللوحة") || txt.includes("إغلاق")) {
-        setTimeout(applyState, 60);
-        setTimeout(applyState, 250);
-      }
-    }
-    setTimeout(applyState, 120);
+  document.addEventListener("click", () => {
+    setTimeout(placeAndSync, 50);
+    setTimeout(placeAndSync, 200);
+    setTimeout(placeAndSync, 600);
   });
 
-  const mo = new MutationObserver(applyState);
+  const mo = new MutationObserver(placeAndSync);
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
 })();
 </script>
