@@ -789,6 +789,7 @@
 <style id="phBurgundyStaffRoleHideCSS">body.ph-bg-staff-mode .ph-bg-admin-cards-only,body.ph-bg-staff-mode [id*="AdminCard"],body.ph-bg-staff-mode [id*="SalawatAdmin"],body.ph-bg-staff-mode [id*="LiveSyncCard"]{display:none !important;}</style>
 
 
+
 <style id="phBurgundyBottomAdminHideCSS">body.ph-bg-staff-mode .ph-bg-force-hide-card{display:none !important;}</style>
 </head>
 <body>
@@ -3062,6 +3063,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 <script id="phBurgundyStaffRoleHideJS">(function(){function isAdminSession(){var sel=document.querySelector("select");if(sel&&sel.value&&sel.value.indexOf("الأدمن")!==-1)return true;var txt=(document.body.innerText||"");if(txt.indexOf("حفظ كل إعدادات الأدمن")!==-1){var pass=document.getElementById("cfgAdminPass");if(pass&&pass.offsetParent!==null)return true;}return Array.from(document.querySelectorAll("button")).some(function(b){return(b.textContent||"").indexOf("خروج")!==-1&&b.offsetParent!==null;});}function applyRoleVisibility(){document.body.classList.toggle("ph-bg-staff-mode",!isAdminSession());}document.addEventListener("DOMContentLoaded",function(){applyRoleVisibility();setInterval(applyRoleVisibility,400);document.addEventListener("change",function(){setTimeout(applyRoleVisibility,50);});document.addEventListener("click",function(){setTimeout(applyRoleVisibility,100);});});})();</script>
+
 
 
 <script id="phBurgundyBottomAdminHideJS">(function(){
