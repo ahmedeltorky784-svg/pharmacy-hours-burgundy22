@@ -1702,15 +1702,25 @@
     <button type="button" onclick="phExtSaveAll()" style="width:100%;background:#5a1223;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;cursor:pointer;">💾 حفظ كل إعدادات الأدمن</button>
   </div>
 
+
+
 <!-- SCHEDULE_TIME_SOUND_CARD_START -->
-<div style="background:#faecef;border-radius:16px;padding:14px;margin-top:12px;">
-  <div style="font-weight:800;margin-bottom:8px;color:#4b0e1d;">⏱️ إضافة صوت وقت كتابة المواعيد</div>
+<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
+  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">⏱️ إضافة صوت وقت كتابة المواعيد</div>
   <div style="margin-bottom:10px;">
-    <input type="file" accept="audio/*,video/*" onchange="phExtScheduleAudio(this)">
+    <input type="file" accept="audio/*,video/*" onchange="phExtScheduleAudio(this)" style="color:#fff;max-width:100%;">
+  </div>
+  <div style="margin-bottom:10px;">
+    <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">طريقة التشغيل:</label>
+    <select id="phSchedulePlayMode" onchange="phExtSetScheduleMode(this.value)" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-weight:700;">
+      <option value="manual">يدوي (بزر التشغيل فقط - مش تلقائي)</option>
+      <option value="auto">تلقائي (يشتغل عند كتابة المواعيد)</option>
+    </select>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <button type="button" onclick="phExtPlayScheduleAudio()" style="background:#198754;color:#fff;border:none;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;">تجربة صوت المواعيد</button>
-    <button type="button" onclick="phExtClearScheduleAudio()" style="background:#8e1b2d;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;">إلغاء صوت المواعيد</button>
+    <button type="button" onclick="phExtPlayScheduleAudio()" style="background:#b91c3c;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">▶ تشغيل الصوت</button>
+    <button type="button" onclick="phExtStopScheduleAudio()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إيقاف</button>
+    <button type="button" onclick="phExtClearScheduleAudio()" style="background:#2a050d;color:#f5c2cd;border:1px solid rgba(255,255,255,0.15);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إلغاء الصوت</button>
   </div>
 </div>
 <!-- SCHEDULE_TIME_SOUND_CARD_END -->
@@ -1952,14 +1962,35 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+
+
+
 <script id="phScheduleTimeSoundJS">
 (function() {
+  let currentPlayer = null;
+
+  function syncModeSelect() {
+    const sel = document.getElementById("phSchedulePlayMode");
+    if (!sel) return;
+    const savedMode = localStorage.getItem("ph_ext_schedule_mode") || "manual";
+    sel.value = savedMode;
+  }
+
+  window.phExtSetScheduleMode = function(mode) {
+    const cleanMode = (mode === "auto") ? "auto" : "manual";
+    try { localStorage.setItem("ph_ext_schedule_mode", cleanMode); } catch (e) {}
+    if (typeof window.phShowToast === "function") {
+      window.phShowToast(cleanMode === "auto" ? "تم ضبط التشغيل: تلقائي" : "تم ضبط التشغيل: يدوي");
+    }
+  };
+
   window.phExtScheduleAudio = function(inp) {
     const f = inp && inp.files && inp.files[0];
     if (!f) return;
     const r = new FileReader();
     r.onload = () => {
       try { localStorage.setItem("ph_ext_schedule_audio", r.result); } catch (e) {}
+      syncModeSelect();
       if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
     };
     r.readAsDataURL(f);
@@ -1967,17 +1998,32 @@ window.addEventListener("DOMContentLoaded", () => {
 
   window.phExtPlayScheduleAudio = function() {
     const srcAudio = localStorage.getItem("ph_ext_schedule_audio") || localStorage.getItem("ph_ext_audio") || "media/nasheed.mp4";
-    const a = new Audio(srcAudio);
-    a.play().catch(() => {});
+    if (currentPlayer) {
+      try { currentPlayer.pause(); } catch (e) {}
+    }
+    currentPlayer = new Audio(srcAudio);
+    currentPlayer.play().catch(() => {});
+  };
+
+  window.phExtStopScheduleAudio = function() {
+    if (currentPlayer) {
+      try {
+        currentPlayer.pause();
+        currentPlayer.currentTime = 0;
+      } catch (e) {}
+    }
   };
 
   window.phExtClearScheduleAudio = function() {
+    window.phExtStopScheduleAudio();
     try { localStorage.removeItem("ph_ext_schedule_audio"); } catch (e) {}
     if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
   };
 
   let lastPlayedAt = 0;
   function triggerScheduleSound(target) {
+    const mode = localStorage.getItem("ph_ext_schedule_mode") || "manual";
+    if (mode !== "auto") return;
     if (!target || !target.closest) return;
     if (target.closest("#phExtraAdminBox")) return;
     const inTable = !!target.closest("table");
@@ -1985,14 +2031,16 @@ window.addEventListener("DOMContentLoaded", () => {
     const isTimeField = target.type === "time" || /موعد|مواعيد|ساعة|ساعات|دقيقة|حضور|انصراف|وقت/i.test(ph);
     if (!inTable && !isTimeField) return;
     const now = Date.now();
-    if (now - lastPlayedAt < 900) return;
+    if (now - lastPlayedAt < 1100) return;
     lastPlayedAt = now;
     const customAudio = localStorage.getItem("ph_ext_schedule_audio");
     if (customAudio) {
-      new Audio(customAudio).play().catch(() => {});
+      window.phExtPlayScheduleAudio();
     }
   }
 
+  document.addEventListener("DOMContentLoaded", syncModeSelect);
+  window.addEventListener("load", syncModeSelect);
   document.addEventListener("change", (e) => triggerScheduleSound(e.target), true);
   document.addEventListener("input", (e) => {
     if (e.target && typeof e.target.value === "string" && e.target.value.trim().length > 0) {
