@@ -1767,6 +1767,24 @@
   </div>
 </div>
 <!-- SALAWAT_ADMIN_CARD_END -->
+
+<!-- LIVE_SYNC_CARD_START -->
+<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
+  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
+  <div style="font-size:12px;color:#f3c6d0;margin-bottom:10px;line-height:1.6;">
+    أي تغيير تحفظه هنا يحدّث التبويبات المفتوحة فوراً. وللمزامنة بين أجهزة مختلفة (أجهزتك وأجهزة الموظفين)، ضع رابط تخزين JSON مشترك (مثل رابط npoint.io) ثم اضغط تفعيل.
+  </div>
+  <div style="margin-bottom:10px;">
+    <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" onclick="phSaveSyncEndpoint()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ وربط المزامنة</button>
+    <button type="button" onclick="phPushNowToStaff()" style="background:#b91c3c;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬆️ إرسال التحديث الآن</button>
+    <button type="button" onclick="phPullNowFromCloud()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬇️ جلب التحديث الآن</button>
+  </div>
+  <div id="phSyncStatusText" style="font-size:12px;color:#ffd6df;margin-top:8px;">الحالة: المزامنة المحلية مفعلة</div>
+</div>
+<!-- LIVE_SYNC_CARD_END -->
 </div>
 
 <script>
@@ -2150,6 +2168,225 @@ window.addEventListener("DOMContentLoaded", () => {
   }, true);
   const mo = new MutationObserver(ensureVisible);
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+})();
+</script>
+
+
+<!-- LIVE_SYNC_CARD_START -->
+<div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
+  <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
+  <div style="font-size:12px;color:#f3c6d0;margin-bottom:10px;line-height:1.6;">
+    أي تغيير تحفظه هنا يحدّث التبويبات المفتوحة فوراً. وللمزامنة بين أجهزة مختلفة (أجهزتك وأجهزة الموظفين)، ضع رابط تخزين JSON مشترك (مثل رابط npoint.io) ثم اضغط تفعيل.
+  </div>
+  <div style="margin-bottom:10px;">
+    <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" onclick="phSaveSyncEndpoint()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ وربط المزامنة</button>
+    <button type="button" onclick="phPushNowToStaff()" style="background:#b91c3c;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬆️ إرسال التحديث الآن</button>
+    <button type="button" onclick="phPullNowFromCloud()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">⬇️ جلب التحديث الآن</button>
+  </div>
+  <div id="phSyncStatusText" style="font-size:12px;color:#ffd6df;margin-top:8px;">الحالة: المزامنة المحلية مفعلة</div>
+</div>
+<!-- LIVE_SYNC_CARD_END -->
+
+
+<script id="phLiveStaffSyncJS">
+(function() {
+  const SYNC_KEYS = [
+    "ph_ext_schedule_mode",
+    "ph_ext_schedule_audio",
+    "ph_del_schedule_mode",
+    "ph_del_schedule_audio",
+    "ph_salawat_mode",
+    "ph_salawat_text",
+    "ph_salawat_img",
+    "ph_del_salawat_mode",
+    "ph_del_salawat_text",
+    "ph_del_salawat_img"
+  ];
+  const ENDPOINT_KEY = "ph_shared_sync_endpoint";
+  const LAST_TS_KEY = "ph_shared_sync_ts";
+  const bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("ph_pharmacy_live_sync") : null;
+
+  function setStatus(msg) {
+    const el = document.getElementById("phSyncStatusText");
+    if (el) el.textContent = "الحالة: " + msg;
+  }
+
+  function collectPayload() {
+    const data = {};
+    SYNC_KEYS.forEach(k => {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      } catch (e) {}
+    });
+    return {
+      updatedAt: Date.now(),
+      data: data
+    };
+  }
+
+  function refreshAllUI() {
+    try {
+      const modeSel = document.getElementById("phSchedulePlayMode");
+      if (modeSel) modeSel.value = localStorage.getItem("ph_ext_schedule_mode") || "manual";
+
+      const delModeSel = document.getElementById("phDelSchedulePlayMode");
+      if (delModeSel) delModeSel.value = localStorage.getItem("ph_del_schedule_mode") || "manual";
+
+      const sched = document.getElementById("phSalawatSchedule");
+      const txt = document.getElementById("phSalawatText");
+      const img = document.getElementById("phSalawatAdminImg");
+      const prev = document.getElementById("phSalawatAdminPreview");
+      if (sched) sched.value = localStorage.getItem("ph_salawat_mode") || "always";
+      const sTxt = localStorage.getItem("ph_salawat_text");
+      if (txt && sTxt !== null) txt.value = sTxt;
+      const sImg = localStorage.getItem("ph_salawat_img");
+      if (prev && img) {
+        if (sImg) { img.src = sImg; prev.style.display = "block"; }
+        else { prev.style.display = "none"; }
+      }
+
+      if (typeof window.phExtSaveSalawat === "function") {
+        // إعادة رسم البانر دون تكرار إشعار
+        const banner = document.getElementById("phPublicSalawatBanner");
+        const mode = localStorage.getItem("ph_salawat_mode") || "always";
+        const savedTxt = localStorage.getItem("ph_salawat_text");
+        const textToShow = (savedTxt !== null) ? savedTxt : "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
+        const imgToShow = localStorage.getItem("ph_salawat_img") || "";
+        const shouldShow = (mode === "always") || (mode === "friday" && new Date().getDay() === 5);
+        if (banner) {
+          if (!shouldShow || (!textToShow && !imgToShow)) {
+            banner.style.display = "none";
+          } else {
+            banner.style.display = "block";
+            banner.innerHTML = "";
+            if (textToShow) {
+              const p = document.createElement("div");
+              p.style.cssText = "font-weight:800;font-size:16px;line-height:1.6;color:#ffe6ec;";
+              p.textContent = textToShow;
+              banner.appendChild(p);
+            }
+            if (imgToShow) {
+              const im = document.createElement("img");
+              im.src = imgToShow;
+              im.style.cssText = "max-width:100%;max-height:220px;border-radius:14px;margin-top:10px;border:1px solid rgba(255,255,255,0.2);object-fit:contain;";
+              banner.appendChild(im);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function applyPayload(payload) {
+    if (!payload || !payload.data) return;
+    const incomingTs = Number(payload.updatedAt || 0);
+    const currentTs = Number(localStorage.getItem(LAST_TS_KEY) || 0);
+    if (incomingTs && incomingTs <= currentTs) return;
+
+    let changed = false;
+    SYNC_KEYS.forEach(k => {
+      if (Object.prototype.hasOwnProperty.call(payload.data, k)) {
+        const nextVal = payload.data[k];
+        if (localStorage.getItem(k) !== nextVal) {
+          try { localStorage.setItem(k, nextVal); } catch (e) {}
+          changed = true;
+        }
+      }
+    });
+
+    if (incomingTs) {
+      try { localStorage.setItem(LAST_TS_KEY, String(incomingTs)); } catch (e) {}
+    }
+    if (changed) {
+      refreshAllUI();
+    }
+  }
+
+  function broadcastLocalUpdate() {
+    const payload = collectPayload();
+    try { localStorage.setItem(LAST_TS_KEY, String(payload.updatedAt)); } catch (e) {}
+    if (bc) {
+      try { bc.postMessage(payload); } catch (e) {}
+    }
+    const ep = localStorage.getItem(ENDPOINT_KEY);
+    if (ep) {
+      fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(() => setStatus("تمت المزامنة السحابية مع الموظفين"))
+        .catch(() => setStatus("تعذر الإرسال للسحابة - تحقق من الرابط"));
+    }
+  }
+
+  window.phSaveSyncEndpoint = function() {
+    const inp = document.getElementById("phSyncEndpointInput");
+    const url = inp ? inp.value.trim() : "";
+    try {
+      if (url) localStorage.setItem(ENDPOINT_KEY, url);
+      else localStorage.removeItem(ENDPOINT_KEY);
+    } catch (e) {}
+    setStatus(url ? "تم حفظ رابط المزامنة السحابية" : "تم إيقاف المزامنة السحابية");
+    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+    if (url) window.phPushNowToStaff();
+  };
+
+  window.phPushNowToStaff = function() {
+    broadcastLocalUpdate();
+    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+  };
+
+  window.phPullNowFromCloud = function() {
+    const ep = localStorage.getItem(ENDPOINT_KEY);
+    if (!ep) {
+      refreshAllUI();
+      setStatus("تم تحديث البيانات المحلية");
+      return;
+    }
+    fetch(ep, { cache: "no-store" })
+      .then(r => r.json())
+      .then(json => {
+        const payload = (json && json.data) ? json : (json && json.record && json.record.data ? json.record : null);
+        if (payload) applyPayload(payload);
+        setStatus("تم جلب أحدث تحديث للموظفين");
+      })
+      .catch(() => setStatus("تعذر جلب التحديث من السحابة"));
+  };
+
+  // الاستماع لأي تغيير في التبويبات الأخرى على نفس الجهاز
+  window.addEventListener("storage", (e) => {
+    if (SYNC_KEYS.includes(e.key) || e.key === LAST_TS_KEY) {
+      refreshAllUI();
+    }
+  });
+  if (bc) {
+    bc.onmessage = (ev) => applyPayload(ev.data);
+  }
+
+  // ربط أزرار الحفظ والتعديل بحيث تبث التحديث تلقائياً
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const txt = (btn.textContent || "");
+    if (txt.includes("حفظ") || txt.includes("إلغاء") || txt.includes("مسح")) {
+      setTimeout(broadcastLocalUpdate, 120);
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const inp = document.getElementById("phSyncEndpointInput");
+    const savedEp = localStorage.getItem(ENDPOINT_KEY);
+    if (inp && savedEp) inp.value = savedEp;
+    if (savedEp) {
+      setStatus("المزامنة السحابية نشطة");
+      window.phPullNowFromCloud();
+      setInterval(window.phPullNowFromCloud, 8000);
+    }
+  });
 })();
 </script>
 
