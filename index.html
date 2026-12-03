@@ -778,19 +778,18 @@
 
 
 
-<style id="phBurgundyCleanNativeHideCSS">
-  body:not(.ph-bg-panel-visible) .ph-bg-native-admin-card {
+
+
+
+
+
+
+<style id="phBurgundyFinalAdminZoneCSS">
+  .ph-bg-admin-only-zone {
     display: none !important;
   }
-</style>
-
-
-<style id="phBurgundyLockInsideAdminCSS">
-  body:not(.ph-bg-admin-open-now) .ph-bg-native-admin-card,
-  body:not(.ph-bg-admin-open-now) [data-admin-only-card="1"],
-  body:not(.ph-bg-admin-open-now) [data-bg-admin-box="1"] {
-    display: none !important;
-    visibility: hidden !important;
+  body.ph-bg-admin-unlocked .ph-bg-admin-only-zone {
+    display: block !important;
   }
 </style>
 
@@ -1876,6 +1875,7 @@
 
 
 <div class="ph-bg-native-admin-card">
+<div class="ph-bg-admin-only-zone">
 <!-- SCHEDULE_TIME_SOUND_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">⏱️ إضافة صوت وقت كتابة المواعيد</div>
@@ -1927,8 +1927,10 @@
 </div>
 <!-- SALAWAT_ADMIN_CARD_END -->
 </div>
+</div>
 
 <div class="ph-bg-native-admin-card">
+<div class="ph-bg-admin-only-zone">
 <!-- LIVE_SYNC_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
@@ -1937,6 +1939,7 @@
   </div>
   <div style="margin-bottom:10px;">
     <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+</div>
 </div>
 </div>
   </div>
@@ -2336,6 +2339,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 <div class="ph-bg-native-admin-card">
+<div class="ph-bg-admin-only-zone">
 <!-- LIVE_SYNC_CARD_START -->
 <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
   <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🔄 مزامنة التغييرات عند الموظفين تلقائياً</div>
@@ -2344,6 +2348,7 @@ window.addEventListener("DOMContentLoaded", () => {
   </div>
   <div style="margin-bottom:10px;">
     <input id="phSyncEndpointInput" type="url" placeholder="https://api.npoint.io/YOUR_BIN_ID" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-family:inherit;">
+</div>
 </div>
 </div>
   </div>
@@ -3045,92 +3050,36 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<script id="phBurgundyCleanNativeHideJS">
+
+
+
+
+
+
+<script id="phBurgundyFinalAdminZoneJS">
 (function() {
-  var panelOpen = false;
-
-  function checkPanelState() {
-    var salawatInput = document.getElementById("phSalawatText");
-    var syncInput = document.getElementById("phSyncEndpointInput");
-    var adminPass = document.getElementById("cfgAdminPass");
-
-    var anyVisible = [salawatInput, syncInput, adminPass].some(function(el) {
-      if (!el) return false;
-      var r = el.getBoundingClientRect();
-      var s = window.getComputedStyle(el);
-      return s.display !== "none" && s.visibility !== "hidden" && r.height > 0;
-    });
-
-    panelOpen = anyVisible;
-    if (panelOpen) {
-      document.body.classList.add("ph-bg-panel-visible");
-    } else {
-      document.body.classList.remove("ph-bg-panel-visible");
+  function syncZone() {
+    var btn = document.getElementById("toggleAdminBtn");
+    var unlocked = false;
+    if (btn) {
+      var t = (btn.textContent || "");
+      if (t.indexOf("خروج") !== -1 || t.indexOf("إغلاق") !== -1 || btn.classList.contains("active")) {
+        unlocked = true;
+      }
     }
+    var passBox = document.getElementById("cfgAdminPass");
+    if (passBox) {
+      var r = passBox.getBoundingClientRect();
+      var s = window.getComputedStyle(passBox);
+      if (s.display !== "none" && r.height > 0) unlocked = true;
+    }
+    document.body.classList.toggle("ph-bg-admin-unlocked", unlocked);
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    checkPanelState();
-    setInterval(checkPanelState, 300);
+    syncZone();
     document.addEventListener("click", function() {
-      setTimeout(checkPanelState, 80);
-    });
-  });
-})();
-</script>
-
-
-<script id="phBurgundyLockInsideAdminJS">
-(function() {
-  var isOpen = false;
-
-  function findAdminContainer() {
-    var candidates = Array.from(document.querySelectorAll("div, section, aside"));
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (!el || el === document.body || el === document.documentElement) continue;
-      if (el.id === "phBurgundyMiniAudioPlayerCard") continue;
-      var txt = (el.innerText || el.textContent || "");
-      if (txt.indexOf("حفظ كل إعدادات الأدمن") !== -1 && txt.length < 3500) {
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function moveCardsIntoAdminContainer() {
-    var adminBox = findAdminContainer();
-    if (!adminBox) return;
-    var cards = document.querySelectorAll('.ph-bg-native-admin-card, [data-admin-only-card="1"], [data-bg-admin-box="1"]');
-    cards.forEach(function(card) {
-      if (card && card !== adminBox && !adminBox.contains(card) && !card.contains(adminBox)) {
-        adminBox.appendChild(card);
-      }
-    });
-  }
-
-  function updateAdminOpenState() {
-    moveCardsIntoAdminContainer();
-    var adminBox = findAdminContainer();
-    var openNow = false;
-    if (adminBox) {
-      var st = window.getComputedStyle(adminBox);
-      var r = adminBox.getBoundingClientRect();
-      openNow = (st.display !== "none" && st.visibility !== "hidden" && r.height > 60);
-    }
-    isOpen = openNow;
-    if (isOpen) {
-      document.body.classList.add("ph-bg-admin-open-now");
-    } else {
-      document.body.classList.remove("ph-bg-admin-open-now");
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    updateAdminOpenState();
-    setInterval(updateAdminOpenState, 300);
-    document.addEventListener("click", function() {
-      setTimeout(updateAdminOpenState, 100);
+      setTimeout(syncZone, 120);
     });
   });
 })();
