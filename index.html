@@ -2217,5 +2217,317 @@ window.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+
+<!-- DELIVERY_ADMIN_EXT_START -->
+<div id="phDeliveryExtraAdminBox" style="display:none;margin-top:12px;">
+  <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
+    <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">⏱️ إضافة صوت وقت كتابة المواعيد (الديليفري)</div>
+    <div style="margin-bottom:10px;">
+      <input type="file" accept="audio/*,video/*" onchange="phDelScheduleAudio(this)" style="color:#fff;max-width:100%;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">طريقة التشغيل:</label>
+      <select id="phDelSchedulePlayMode" onchange="phDelSetScheduleMode(this.value)" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-weight:700;">
+        <option value="manual">يدوي (بزر التشغيل فقط - مش تلقائي)</option>
+        <option value="auto">تلقائي (يشتغل عند كتابة المواعيد)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" onclick="phDelPlayScheduleAudio()" style="background:#b91c3c;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">▶ تشغيل الصوت</button>
+      <button type="button" onclick="phDelStopScheduleAudio()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إيقاف</button>
+      <button type="button" onclick="phDelClearScheduleAudio()" style="background:#2a050d;color:#f5c2cd;border:1px solid rgba(255,255,255,0.15);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">إلغاء الصوت</button>
+    </div>
+  </div>
+
+  <div style="background:#3b0914;border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:15px;margin-top:12px;color:#fff;">
+    <div style="font-weight:800;margin-bottom:8px;color:#ffd6df;font-size:15px;">🕌 إضافة ذكر / صورة للصلاة على النبي ﷺ (الديليفري)</div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">موعد الظهور:</label>
+      <select id="phDelSalawatSchedule" style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px 12px;font-weight:700;">
+        <option value="always">في أي وقت (ظهور دائم)</option>
+        <option value="friday">كل يوم جمعة فقط (تلقائياً)</option>
+        <option value="hidden">إخفاء حالياً</option>
+      </select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">الكتابة أو الذكر:</label>
+      <textarea id="phDelSalawatText" rows="2" placeholder="اكتب الذكر أو صيغة الصلاة على النبي..." style="width:100%;box-sizing:border-box;background:#24040b;color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:10px;font-family:inherit;resize:vertical;">اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ</textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:13px;color:#f3c6d0;margin-bottom:6px;font-weight:700;">إرفاق صورة (اختياري):</label>
+      <input type="file" accept="image/*" onchange="phDelSalawatImage(this)" style="color:#fff;max-width:100%;">
+      <div id="phDelSalawatAdminPreview" style="margin-top:8px;display:none;">
+        <img id="phDelSalawatAdminImg" src="" style="max-height:90px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" onclick="phDelSaveSalawat()" style="background:#198754;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;">💾 حفظ ونشر</button>
+      <button type="button" onclick="phDelClearSalawatImg()" style="background:#5c1122;color:#fff;border:none;padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">حذف الصورة</button>
+      <button type="button" onclick="phDelResetSalawat()" style="background:#2a050d;color:#f5c2cd;border:1px solid rgba(255,255,255,0.15);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;">مسح الكل</button>
+    </div>
+  </div>
+</div>
+<!-- DELIVERY_ADMIN_EXT_END -->
+
+
+<script id="phDeliveryAdminParityJS">
+(function() {
+  const DEFAULT_SALAWAT = "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين ﷺ";
+  let delPlayer = null;
+
+  function isDeliveryContext() {
+    const bodyTxt = (document.body && document.body.innerText) || "";
+    const hasDelWord = /ديليفري|delivery|طيار/i.test(bodyTxt);
+    const activeTabs = Array.from(document.querySelectorAll("button, a, [role='tab'], .active, .selected"));
+    const activeTabMatch = activeTabs.some(el => {
+      const t = (el.textContent || "");
+      const st = window.getComputedStyle(el);
+      return /ديليفري|delivery/i.test(t) && (el.classList.contains("active") || el.classList.contains("selected") || el.getAttribute("aria-selected") === "true" || st.borderColor !== "rgba(0, 0, 0, 0)");
+    });
+    return hasDelWord && (activeTabMatch || window.location.hash.toLowerCase().includes("deliv") || window.location.search.toLowerCase().includes("deliv"));
+  }
+
+  function findDeliveryAdminContainer() {
+    const candidates = Array.from(document.querySelectorAll("div, section, aside, form"));
+    return candidates.find(el => {
+      if (el.id === "phDeliveryExtraAdminBox" || el.id === "phExtraAdminBox") return false;
+      if (el.contains(document.getElementById("phDeliveryExtraAdminBox"))) return false;
+      const t = (el.textContent || "");
+      const hasAdmin = t.includes("تحكم الأدمن الكامل") || t.includes("لوحة تحكم الأدمن") || t.includes("إخفاء اللوحة");
+      const hasDel = /ديليفري|delivery/i.test(t);
+      const r = el.getBoundingClientRect();
+      return hasAdmin && hasDel && r.height > 50;
+    }) || null;
+  }
+
+  function isAdminPanelVisible() {
+    const fullPanel = document.getElementById("phFullAdminPanel");
+    if (fullPanel && window.getComputedStyle(fullPanel).display !== "none") return true;
+    const nodes = Array.from(document.querySelectorAll("div, section, aside, form"));
+    return nodes.some(el => {
+      if (el.id === "phDeliveryExtraAdminBox" || el.id === "phExtraAdminBox") return false;
+      const t = (el.textContent || "");
+      if (!t.includes("تحكم الأدمن الكامل") && !t.includes("إخفاء اللوحة")) return false;
+      const st = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && r.height > 60;
+    });
+  }
+
+  function syncDeliveryAdminBox() {
+    const delBox = document.getElementById("phDeliveryExtraAdminBox");
+    if (!delBox) return;
+
+    const target = findDeliveryAdminContainer();
+    if (target && delBox.parentElement !== target) {
+      target.appendChild(delBox);
+    }
+
+    const show = isAdminPanelVisible() && (isDeliveryContext() || !!target);
+    delBox.style.setProperty("display", show ? "block" : "none", "important");
+
+    // ضمان عدم ظهور صندوق الموظفين العادي داخل سياق الديليفري المنفصل إلا عند فتح الأدمن
+    const mainBox = document.getElementById("phExtraAdminBox");
+    if (mainBox && isDeliveryContext() && !isAdminPanelVisible()) {
+      mainBox.style.setProperty("display", "none", "important");
+    }
+  }
+
+  window.phDelSetScheduleMode = function(mode) {
+    const clean = (mode === "auto") ? "auto" : "manual";
+    try { localStorage.setItem("ph_del_schedule_mode", clean); } catch (e) {}
+    if (typeof window.phShowToast === "function") {
+      window.phShowToast(clean === "auto" ? "تم ضبط صوت مواعيد الديليفري: تلقائي" : "تم ضبط صوت مواعيد الديليفري: يدوي");
+    }
+  };
+
+  window.phDelScheduleAudio = function(inp) {
+    const f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { localStorage.setItem("ph_del_schedule_audio", r.result); } catch (e) {}
+      if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.phDelPlayScheduleAudio = function() {
+    const srcAudio = localStorage.getItem("ph_del_schedule_audio") || localStorage.getItem("ph_ext_schedule_audio") || localStorage.getItem("ph_ext_audio") || "media/nasheed.mp4";
+    if (delPlayer) {
+      try { delPlayer.pause(); } catch (e) {}
+    }
+    delPlayer = new Audio(srcAudio);
+    delPlayer.play().catch(() => {});
+  };
+
+  window.phDelStopScheduleAudio = function() {
+    if (delPlayer) {
+      try { delPlayer.pause(); delPlayer.currentTime = 0; } catch (e) {}
+    }
+  };
+
+  window.phDelClearScheduleAudio = function() {
+    window.phDelStopScheduleAudio();
+    try { localStorage.removeItem("ph_del_schedule_audio"); } catch (e) {}
+    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+  };
+
+  let lastDelSound = 0;
+  function onDeliveryTimeChange(target) {
+    if (!isDeliveryContext()) return;
+    const mode = localStorage.getItem("ph_del_schedule_mode") || "manual";
+    if (mode !== "auto") return;
+    if (!target || !target.closest || target.closest("#phDeliveryExtraAdminBox")) return;
+    const inTable = !!target.closest("table");
+    const ph = (target.getAttribute && (target.getAttribute("placeholder") || target.getAttribute("aria-label") || "")) || "";
+    const isTimeField = target.type === "time" || /موعد|مواعيد|ساعة|ساعات|دقيقة|توصيل|استلام|وقت/i.test(ph);
+    if (!inTable && !isTimeField) return;
+    const now = Date.now();
+    if (now - lastDelSound < 1100) return;
+    lastDelSound = now;
+    if (localStorage.getItem("ph_del_schedule_audio")) {
+      window.phDelPlayScheduleAudio();
+    }
+  }
+
+  window.phDelSalawatImage = function(inp) {
+    const f = inp && inp.files && inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { localStorage.setItem("ph_del_salawat_img", r.result); } catch (e) {}
+      const prev = document.getElementById("phDelSalawatAdminPreview");
+      const img = document.getElementById("phDelSalawatAdminImg");
+      if (prev && img) { img.src = r.result; prev.style.display = "block"; }
+      renderDeliverySalawatBanner();
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.phDelSaveSalawat = function() {
+    const sched = document.getElementById("phDelSalawatSchedule");
+    const txt = document.getElementById("phDelSalawatText");
+    try {
+      if (sched) localStorage.setItem("ph_del_salawat_mode", sched.value);
+      if (txt) localStorage.setItem("ph_del_salawat_text", txt.value.trim());
+    } catch (e) {}
+    renderDeliverySalawatBanner();
+    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+  };
+
+  window.phDelClearSalawatImg = function() {
+    try { localStorage.removeItem("ph_del_salawat_img"); } catch (e) {}
+    const prev = document.getElementById("phDelSalawatAdminPreview");
+    if (prev) prev.style.display = "none";
+    renderDeliverySalawatBanner();
+    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+  };
+
+  window.phDelResetSalawat = function() {
+    try {
+      localStorage.setItem("ph_del_salawat_mode", "hidden");
+      localStorage.removeItem("ph_del_salawat_text");
+      localStorage.removeItem("ph_del_salawat_img");
+    } catch (e) {}
+    syncDeliverySalawatInputs();
+    renderDeliverySalawatBanner();
+    if (typeof window.phShowToast === "function") window.phShowToast("تم التسجيل بنجاح");
+  };
+
+  function syncDeliverySalawatInputs() {
+    const modeSel = document.getElementById("phDelSchedulePlayMode");
+    if (modeSel) modeSel.value = localStorage.getItem("ph_del_schedule_mode") || "manual";
+
+    const sched = document.getElementById("phDelSalawatSchedule");
+    const txt = document.getElementById("phDelSalawatText");
+    const prev = document.getElementById("phDelSalawatAdminPreview");
+    const img = document.getElementById("phDelSalawatAdminImg");
+
+    const mode = localStorage.getItem("ph_del_salawat_mode") || "always";
+    const savedTxt = localStorage.getItem("ph_del_salawat_text");
+    const savedImg = localStorage.getItem("ph_del_salawat_img");
+
+    if (sched) sched.value = mode;
+    if (txt) txt.value = (savedTxt !== null) ? savedTxt : DEFAULT_SALAWAT;
+    if (prev && img) {
+      if (savedImg) { img.src = savedImg; prev.style.display = "block"; }
+      else { prev.style.display = "none"; }
+    }
+  }
+
+  function renderDeliverySalawatBanner() {
+    let banner = document.getElementById("phDeliverySalawatBanner");
+    const mode = localStorage.getItem("ph_del_salawat_mode") || "always";
+    const savedTxt = localStorage.getItem("ph_del_salawat_text");
+    const textToShow = (savedTxt !== null) ? savedTxt : DEFAULT_SALAWAT;
+    const imgToShow = localStorage.getItem("ph_del_salawat_img") || "";
+
+    const isFriday = (new Date().getDay() === 5);
+    const shouldShow = isDeliveryContext() && ((mode === "always") || (mode === "friday" && isFriday));
+
+    if (!shouldShow || (!textToShow && !imgToShow)) {
+      if (banner) banner.style.display = "none";
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "phDeliverySalawatBanner";
+      banner.style.cssText = "max-width:680px;margin:12px auto;padding:14px 16px;background:linear-gradient(135deg,#4b0e1d,#2b060f);color:#fff;border-radius:18px;border:1px solid rgba(255,214,223,0.28);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.22);";
+      const anchor = document.querySelector("header, .container, main, body");
+      if (anchor && anchor !== document.body) anchor.insertAdjacentElement("afterbegin", banner);
+      else document.body.insertAdjacentElement("afterbegin", banner);
+    }
+
+    banner.innerHTML = "";
+    banner.style.display = "block";
+
+    if (textToShow) {
+      const p = document.createElement("div");
+      p.style.cssText = "font-weight:800;font-size:16px;line-height:1.6;color:#ffe6ec;";
+      p.textContent = textToShow;
+      banner.appendChild(p);
+    }
+    if (imgToShow) {
+      const im = document.createElement("img");
+      im.src = imgToShow;
+      im.style.cssText = "max-width:100%;max-height:220px;border-radius:14px;margin-top:10px;border:1px solid rgba(255,255,255,0.2);object-fit:contain;";
+      banner.appendChild(im);
+    }
+  }
+
+  function refreshAllDelivery() {
+    syncDeliveryAdminBox();
+    syncDeliverySalawatInputs();
+    renderDeliverySalawatBanner();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshAllDelivery);
+  } else {
+    refreshAllDelivery();
+  }
+  window.addEventListener("load", () => {
+    refreshAllDelivery();
+    setTimeout(refreshAllDelivery, 300);
+    setTimeout(refreshAllDelivery, 900);
+  });
+  document.addEventListener("click", () => {
+    setTimeout(refreshAllDelivery, 80);
+    setTimeout(refreshAllDelivery, 280);
+  });
+  document.addEventListener("change", (e) => onDeliveryTimeChange(e.target), true);
+  document.addEventListener("input", (e) => {
+    if (e.target && typeof e.target.value === "string" && e.target.value.trim().length > 0) {
+      onDeliveryTimeChange(e.target);
+    }
+  }, true);
+
+  const mo = new MutationObserver(refreshAllDelivery);
+  mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+})();
+</script>
+
 </body>
 </html>
