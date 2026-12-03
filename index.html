@@ -787,6 +787,7 @@
 
 
 <style id="phBurgundyStaffRoleHideCSS">body.ph-bg-staff-mode .ph-bg-admin-cards-only,body.ph-bg-staff-mode [id*="AdminCard"],body.ph-bg-staff-mode [id*="SalawatAdmin"],body.ph-bg-staff-mode [id*="LiveSyncCard"]{display:none !important;}</style>
+<style id="phBurgundyBottomAdminHideCSS">body.ph-bg-staff-mode .ph-bg-bottom-admin-only{display:none !important;}</style>
 </head>
 <body>
 
@@ -3059,5 +3060,55 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 <script id="phBurgundyStaffRoleHideJS">(function(){function isAdminSession(){var sel=document.querySelector("select");if(sel&&sel.value&&sel.value.indexOf("الأدمن")!==-1)return true;var txt=(document.body.innerText||"");if(txt.indexOf("حفظ كل إعدادات الأدمن")!==-1){var pass=document.getElementById("cfgAdminPass");if(pass&&pass.offsetParent!==null)return true;}return Array.from(document.querySelectorAll("button")).some(function(b){return(b.textContent||"").indexOf("خروج")!==-1&&b.offsetParent!==null;});}function applyRoleVisibility(){document.body.classList.toggle("ph-bg-staff-mode",!isAdminSession());}document.addEventListener("DOMContentLoaded",function(){applyRoleVisibility();setInterval(applyRoleVisibility,400);document.addEventListener("change",function(){setTimeout(applyRoleVisibility,50);});document.addEventListener("click",function(){setTimeout(applyRoleVisibility,100);});});})();</script>
+<script id="phBurgundyBottomAdminHideJS">(function(){
+var targets = [
+  "إضافة / تغيير صوت الدخول الصحيح",
+  "إضافة عواميد جديدة للسجل",
+  "إعدادات التطبيق والواتساب",
+  "حفظ كل إعدادات الأدمن",
+  "حفظ وربط المزامنة",
+  "إرسال التحديث الآن",
+  "استعادة الافتراضي"
+];
+function isAdminNow(){
+  var sel = document.querySelector("select");
+  if (sel && sel.value && sel.value.indexOf("الأدمن") !== -1) return true;
+  var btns = Array.from(document.querySelectorAll("button"));
+  if (btns.some(function(b){ return (b.textContent || "").indexOf("خروج") !== -1 && b.offsetParent !== null; })) return true;
+  var pass = document.getElementById("cfgAdminPass");
+  if (pass && pass.offsetParent !== null) return true;
+  return false;
+}
+function markBottomAdminCards(){
+  var all = Array.from(document.querySelectorAll("div, section, article, form, fieldset, p, h1, h2, h3, h4, label, button"));
+  all.forEach(function(el){
+    var txt = (el.textContent || "").trim();
+    if (!txt) return;
+    var matched = targets.some(function(t){ return txt.indexOf(t) !== -1; });
+    if (!matched) return;
+    var box = el;
+    for (var i = 0; i < 5; i++){
+      if (!box.parentElement || box.parentElement === document.body) break;
+      var p = box.parentElement;
+      var pText = (p.innerText || "");
+      if (pText.length > 2600) break;
+      box = p;
+    }
+    if (box && box !== document.body && box.tagName !== "HTML"){
+      box.classList.add("ph-bg-bottom-admin-only");
+    }
+  });
+}
+function syncView(){
+  markBottomAdminCards();
+  document.body.classList.toggle("ph-bg-staff-mode", !isAdminNow());
+}
+document.addEventListener("DOMContentLoaded", function(){
+  syncView();
+  setInterval(syncView, 350);
+  document.addEventListener("change", function(){ setTimeout(syncView, 50); });
+  document.addEventListener("click", function(){ setTimeout(syncView, 100); });
+});
+})();</script>
 </body>
 </html>
