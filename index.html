@@ -115,6 +115,39 @@
     background: var(--success);
   }
 
+  .forgot-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px dashed rgba(255, 255, 255, 0.24);
+    text-align: center;
+  }
+
+  .forgot-link {
+    display: inline-block;
+    color: #ffd1e6;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 2px 4px;
+  }
+
+  .forgot-link:hover {
+    color: #ffffff;
+    background: none;
+  }
+
+  .forgot-phone {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+    direction: ltr;
+  }
+
   .logo-box {
     width: 56px;
     height: 56px;
@@ -290,6 +323,11 @@
 
       <button type="button" style="width: 100%;" onclick="handleLogin()">تسجيل الدخول</button>
       <div id="loginError" class="error-msg hidden">كلمة السر غلط اكتب صح علشان مش فاضين ورانا شغل</div>
+
+      <div class="forgot-box">
+        <button type="button" class="forgot-link" onclick="openForgotPasswordWhatsApp()">لو نسيت الباسورد الخاص بيك اضغط هنا لمعرفة الباسورد</button>
+        <div id="loginForgotPhone" class="forgot-phone">01033520518</div>
+      </div>
     </div>
 
     <!-- شاشة الموظف -->
@@ -446,7 +484,7 @@
           </div>
           <div>
             <label>باسورد الأدمن الجديد (اختياري)</label>
-            <input id="cfgAdminPass" type="text" placeholder="سيب كل حاجه مكانها ده خاص بالادمن" />
+            <input id="cfgAdminPass" type="text" placeholder="eltorky" />
           </div>
         </div>
         <div style="margin-top: 10px;">
@@ -785,7 +823,19 @@ function applyVisualAndAudioSettings() {
     player.removeAttribute("src");
   }
 
-  document.getElementById("footerComplaintPhone").textContent = state.complaintPhone || "01033520518";
+  const rawPhone = (state.complaintPhone || "201033520518").replace(/\D/g, "");
+  const displayPhone = rawPhone.startsWith("20") && rawPhone.length === 12 ? "0" + rawPhone.slice(2) : rawPhone;
+  document.getElementById("footerComplaintPhone").textContent = displayPhone;
+  document.getElementById("loginForgotPhone").textContent = displayPhone;
+}
+
+function openForgotPasswordWhatsApp() {
+  const selectedVal = document.getElementById("loginUsername").value.trim();
+  const chosenName = selectedVal === "__ADMIN__" ? "الأدمن العام" : (selectedVal || "غير محدد");
+  const rawPhone = (state.complaintPhone || "201033520518").replace(/\D/g, "");
+  const waPhone = rawPhone.startsWith("0") ? "2" + rawPhone : rawPhone;
+  const msg = encodeURIComponent(`مرحباً، نسيت الباسورد الخاص بي في تطبيق ساعات الصيدلية.\nالاسم المختار: ${chosenName}`);
+  window.open(`https://wa.me/${waPhone}?text=${msg}`, "_blank");
 }
 
 function initMonthDropdown() {
@@ -987,9 +1037,10 @@ function sendReportWhatsApp() {
 }
 
 function openComplaintWhatsApp() {
-  const phone = (state.complaintPhone || "201033520518").replace(/\D/g, "");
+  const rawPhone = (state.complaintPhone || "201033520518").replace(/\D/g, "");
+  const waPhone = rawPhone.startsWith("0") ? "2" + rawPhone : rawPhone;
   const msg = encodeURIComponent(`مرحباً، بخصوص التطبيق أو تغيير الباسورد والاسم للموظف: ${currentUser.name}`);
-  window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
+  window.open(`https://wa.me/${waPhone}?text=${msg}`, "_blank");
 }
 
 /* قسم الأدمن */
