@@ -277,7 +277,7 @@
 
       <div style="margin-bottom: 12px;">
         <label for="loginUsername">اسم المستخدم (Username)</label>
-        <input id="loginUsername" type="text" placeholder="اكتب اسم الموظف أو admin" autocomplete="off" />
+        <select id="loginUsername" autocomplete="off"></select>
       </div>
 
       <div style="margin-bottom: 12px;">
@@ -615,6 +615,33 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function populateLoginUsers() {
+  const sel = document.getElementById("loginUsername");
+  const prev = sel.value;
+  sel.innerHTML = "";
+
+  const placeholderOpt = document.createElement("option");
+  placeholderOpt.value = "";
+  placeholderOpt.textContent = "اختر اسم الموظف";
+  sel.appendChild(placeholderOpt);
+
+  state.staff.forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s.name;
+    opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+
+  const adminOpt = document.createElement("option");
+  adminOpt.value = "__ADMIN__";
+  adminOpt.textContent = "الأدمن العام";
+  sel.appendChild(adminOpt);
+
+  if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+    sel.value = prev;
+  }
+}
+
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -650,24 +677,33 @@ function handleLogin() {
   const errEl = document.getElementById("loginError");
   const cardEl = document.getElementById("loginScreen");
 
-  const matchedStaff = state.staff.find(
-    (s) => s.name.trim() === u && s.pass === p
-  );
-
-  if (matchedStaff) {
-    errEl.classList.add("hidden");
-    currentUser = matchedStaff;
-    playMediaData(state.loginSoundData);
-    showStaffScreen(true);
+  if (!u) {
+    errEl.classList.remove("hidden");
+    cardEl.classList.remove("shake");
+    void cardEl.offsetWidth;
+    cardEl.classList.add("shake");
     return;
   }
 
-  if (p === state.adminPass && u.toLowerCase() === "admin") {
-    errEl.classList.add("hidden");
-    currentUser = { username: "admin", name: "الأدمن العام", pass: state.adminPass };
-    playMediaData(state.loginSoundData);
-    showStaffScreen(true);
-    return;
+  if (u === "__ADMIN__") {
+    if (p === state.adminPass) {
+      errEl.classList.add("hidden");
+      currentUser = { username: "admin", name: "الأدمن العام", pass: state.adminPass };
+      playMediaData(state.loginSoundData);
+      showStaffScreen(true);
+      return;
+    }
+  } else {
+    const matchedStaff = state.staff.find(
+      (s) => s.name.trim() === u && s.pass === p
+    );
+    if (matchedStaff) {
+      errEl.classList.add("hidden");
+      currentUser = matchedStaff;
+      playMediaData(state.loginSoundData);
+      showStaffScreen(true);
+      return;
+    }
   }
 
   errEl.classList.remove("hidden");
@@ -678,6 +714,7 @@ function handleLogin() {
 
 function logoutToLogin() {
   currentUser = null;
+  populateLoginUsers();
   document.getElementById("loginUsername").value = "";
   document.getElementById("loginPassword").value = "";
   document.getElementById("staffScreen").classList.add("hidden");
@@ -1029,12 +1066,14 @@ function addOrUpdateStaff() {
   document.getElementById("newStaffName").value = "";
   document.getElementById("newStaffPass").value = "";
   saveState();
+  populateLoginUsers();
   renderStaffAdminList();
 }
 
 function deleteStaff(index) {
   state.staff.splice(index, 1);
   saveState();
+  populateLoginUsers();
   renderStaffAdminList();
 }
 
@@ -1094,10 +1133,12 @@ async function saveAllAdminSettings() {
   if (dhikrVal) state.dhikrText = dhikrVal;
 
   saveState();
+  populateLoginUsers();
   applyVisualAndAudioSettings();
   alert("تم حفظ كل تغييرات الأدمن بنجاح.");
 }
 
+populateLoginUsers();
 applyVisualAndAudioSettings();
 </script>
 </body>
