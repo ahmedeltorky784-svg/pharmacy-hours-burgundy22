@@ -652,12 +652,17 @@
 
 
 
-<style id="phExactBurgundyFixCSS">
-  .ph-sync-card-box {
+
+
+
+<style id="phBurgundyFinalFixCSS">
+  .ph-sync-only-admin {
     display: none !important;
+    visibility: hidden !important;
   }
-  body.ph-admin-drawer-open .ph-sync-card-box {
+  body.ph-admin-open-now .ph-sync-only-admin {
     display: block !important;
+    visibility: visible !important;
   }
 </style>
 
@@ -2425,13 +2430,18 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-<script id="phExactBurgundyFixJS">
-(function() {
-  var selectedEmployeeName = "";
-  var adminDrawerOpen = false;
-  var toastHideTimer = null;
 
-  function enforceFreshLoginOnLoad() {
+
+
+<script id="phBurgundyFinalFixJS">
+(function() {
+  var lastEmployeeName = "";
+  var adminIsOpen = false;
+  var badgeTimeout = null;
+  var toastShownForCurrentLogin = false;
+
+  function forceFreshLoginOnRefresh() {
+    toastShownForCurrentLogin = false;
     try {
       localStorage.removeItem("burgundy_unlocked_user");
       localStorage.removeItem("burgundy_unlocked_admin");
@@ -2444,7 +2454,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function cleanEmployeeLabel(raw) {
+  function sanitizeName(raw) {
     if (!raw) return "";
     var s = String(raw).trim();
     if (!s || /^(--|اختر|اختار|select|admin|أدمن|عام)/i.test(s)) return "";
@@ -2455,15 +2465,15 @@ window.addEventListener("DOMContentLoaded", () => {
     return s;
   }
 
-  function readCurrentEmployeeName() {
+  function captureEmployeeName() {
     var selects = document.querySelectorAll("select");
     for (var i = 0; i < selects.length; i++) {
       var sel = selects[i];
       var opt = sel.selectedOptions && sel.selectedOptions[0];
       var txt = (opt && opt.textContent) || sel.value || "";
-      var n = cleanEmployeeLabel(txt);
+      var n = sanitizeName(txt);
       if (n) {
-        selectedEmployeeName = n;
+        lastEmployeeName = n;
         return n;
       }
     }
@@ -2474,26 +2484,26 @@ window.addEventListener("DOMContentLoaded", () => {
       if (inp.type === "password") continue;
       var meta = ((inp.placeholder || "") + " " + (inp.name || "") + " " + (inp.id || "")).toLowerCase();
       if (/اسم|name|user|employee|staff|موظف|كابتن/.test(meta) && inp.value && inp.value.trim()) {
-        var n2 = cleanEmployeeLabel(inp.value);
+        var n2 = sanitizeName(inp.value);
         if (n2) {
-          selectedEmployeeName = n2;
+          lastEmployeeName = n2;
           return n2;
         }
       }
     }
 
-    return selectedEmployeeName;
+    return lastEmployeeName;
   }
 
-  function showGreenSuccessBanner(empName) {
-    var finalName = empName || readCurrentEmployeeName() || "الموظف";
-    var text = "✅ تم تسجيل الدخول بنجاح — مرحباً " + finalName;
+  function displayGreenToast(empName) {
+    var name = empName || captureEmployeeName() || "الموظف";
+    var msg = "✅ تم تسجيل الدخول بنجاح — مرحباً " + name;
 
-    var banner = document.getElementById("phGreenLoginBanner");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "phGreenLoginBanner";
-      banner.style.cssText = [
+    var el = document.getElementById("phGreenSuccessToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "phGreenSuccessToast";
+      el.style.cssText = [
         "position:fixed",
         "top:16px",
         "left:50%",
@@ -2501,76 +2511,58 @@ window.addEventListener("DOMContentLoaded", () => {
         "z-index:2147483647",
         "background:linear-gradient(135deg,#198754,#146c43)",
         "color:#ffffff",
-        "padding:12px 20px",
+        "padding:12px 22px",
         "border-radius:14px",
         "font-weight:800",
         "font-size:15px",
-        "box-shadow:0 8px 24px rgba(0,0,0,0.35)",
-        "border:1px solid rgba(255,255,255,0.28)",
+        "box-shadow:0 8px 24px rgba(0,0,0,0.4)",
+        "border:1px solid rgba(255,255,255,0.3)",
         "text-align:center",
         "max-width:92vw",
         "pointer-events:none"
       ].join(";");
-      document.body.appendChild(banner);
+      document.body.appendChild(el);
     }
 
-    banner.textContent = text;
-    banner.style.display = "block";
-    banner.style.opacity = "1";
+    el.textContent = msg;
+    el.style.display = "block";
+    el.style.opacity = "1";
 
-    if (toastHideTimer) clearTimeout(toastHideTimer);
-    toastHideTimer = setTimeout(function() {
-      if (banner) banner.style.display = "none";
+    if (badgeTimeout) clearTimeout(badgeTimeout);
+    badgeTimeout = setTimeout(function() {
+      if (el) el.style.display = "none";
     }, 3500);
   }
 
-  function findSyncCardElement() {
-    var saveBtn = document.querySelector("button[onclick*='phSaveSyncEndpoint']");
-    if (saveBtn) {
-      var cur = saveBtn.parentElement;
-      while (cur && cur !== document.body) {
-        var t = (cur.innerText || cur.textContent || "");
-        if (t.indexOf("مزامنة التغييرات عند الموظفين تلقائياً") !== -1 && t.length < 1500) {
-          return cur;
-        }
-        cur = cur.parentElement;
+  function getSyncCardContainer() {
+    var inp = document.getElementById("phSyncEndpointInput");
+    if (!inp) return null;
+    var cur = inp.parentElement;
+    while (cur && cur !== document.body) {
+      var st = window.getComputedStyle(cur);
+      var bg = st.backgroundColor || "";
+      var hasBorder = st.borderRadius && st.borderRadius !== "0px";
+      var hasStyledBg = bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent";
+      if ((hasStyledBg || hasBorder) && cur.offsetHeight < 900) {
+        return cur;
       }
-      return saveBtn.parentElement;
+      cur = cur.parentElement;
     }
-
-    var all = Array.from(document.querySelectorAll("div, section"));
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      var txt = (el.innerText || el.textContent || "").trim();
-      if (txt.indexOf("مزامنة التغييرات عند الموظفين تلقائياً") !== -1 && txt.length < 1500) {
-        var hasSmaller = Array.from(el.querySelectorAll("div, section")).some(function(ch) {
-          var ct = (ch.innerText || ch.textContent || "").trim();
-          return ch !== el && ct.indexOf("مزامنة التغييرات عند الموظفين تلقائياً") !== -1;
-        });
-        if (!hasSmaller) return el;
-      }
-    }
-    return null;
+    return inp.parentElement;
   }
 
-  function detectAdminPanelState() {
-    var toggleBtn = document.getElementById("toggleAdminBtn");
-    if (toggleBtn) {
-      var ariaExp = toggleBtn.getAttribute("aria-expanded");
-      if (ariaExp === "true") return true;
-      if (ariaExp === "false") return false;
-    }
-
-    var all = Array.from(document.querySelectorAll("div, section, aside, dialog"));
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (!el || el === document.body) continue;
-      if (el.classList && el.classList.contains("ph-sync-card-box")) continue;
-      var txt = (el.innerText || el.textContent || "");
-      if (txt.indexOf("لوحة تحكم الأدمن الكاملة") !== -1 || txt.indexOf("إدارة الموظفين") !== -1) {
-        var st = window.getComputedStyle(el);
-        var r = el.getBoundingClientRect();
-        if (st.display !== "none" && st.visibility !== "hidden" && r.height > 120 && r.width > 120) {
+  function checkIfAdminPanelIsVisible() {
+    var syncCard = getSyncCardContainer();
+    var nodes = document.querySelectorAll("div, section, aside, dialog, [role='dialog']");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || n === document.body || n === document.documentElement) continue;
+      if (syncCard && (n === syncCard || n.contains(syncCard))) continue;
+      var txt = (n.innerText || n.textContent || "");
+      if (txt.indexOf("إدارة الموظفين") !== -1 || txt.indexOf("إضافة موظف") !== -1 || txt.indexOf("لوحة تحكم الأدمن") !== -1) {
+        var st = window.getComputedStyle(n);
+        var r = n.getBoundingClientRect();
+        if (st.display !== "none" && st.visibility !== "hidden" && parseFloat(st.opacity || "1") > 0.05 && r.height > 100 && r.width > 120) {
           return true;
         }
       }
@@ -2578,77 +2570,70 @@ window.addEventListener("DOMContentLoaded", () => {
     return false;
   }
 
-  function syncCardVisibilityInPlace() {
-    var card = findSyncCardElement();
+  function applySyncCardVisibility() {
+    var card = getSyncCardContainer();
     if (!card) return;
+    card.classList.add("ph-sync-only-admin");
 
-    // إزالة أي نسخ إضافية بنفس النص لو وجدت
-    var all = Array.from(document.querySelectorAll("div, section"));
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el === card || el.contains(card) || card.contains(el)) continue;
-      var t = (el.innerText || el.textContent || "").trim();
-      if (t.indexOf("مزامنة التغييرات عند الموظفين تلقائياً") !== -1 && t.length < 1500) {
-        el.remove();
-      }
-    }
-
-    card.classList.add("ph-sync-card-box");
-    adminDrawerOpen = detectAdminPanelState();
-
-    if (adminDrawerOpen) {
-      document.body.classList.add("ph-admin-drawer-open");
+    var openNow = checkIfAdminPanelIsVisible() || adminIsOpen;
+    if (openNow) {
+      document.body.classList.add("ph-admin-open-now");
       card.style.setProperty("display", "block", "important");
+      card.style.setProperty("visibility", "visible", "important");
     } else {
-      document.body.classList.remove("ph-admin-drawer-open");
+      document.body.classList.remove("ph-admin-open-now");
       card.style.setProperty("display", "none", "important");
+      card.style.setProperty("visibility", "hidden", "important");
     }
   }
 
-  enforceFreshLoginOnLoad();
+  forceFreshLoginOnRefresh();
 
   document.addEventListener("DOMContentLoaded", function() {
-    enforceFreshLoginOnLoad();
-    syncCardVisibilityInPlace();
-    setTimeout(syncCardVisibilityInPlace, 120);
+    forceFreshLoginOnRefresh();
+    applySyncCardVisibility();
+    setTimeout(applySyncCardVisibility, 150);
   });
 
   document.addEventListener("change", function() {
-    readCurrentEmployeeName();
-    setTimeout(syncCardVisibilityInPlace, 50);
+    captureEmployeeName();
+    setTimeout(applySyncCardVisibility, 50);
   }, true);
 
   document.addEventListener("click", function(e) {
-    var nameBeforeClick = readCurrentEmployeeName();
+    var nameAtClick = captureEmployeeName();
     var target = e.target;
     var btn = target && target.closest ? target.closest("button, input[type='submit'], a") : null;
-    var btnText = btn ? ((btn.textContent || "") + " " + (btn.value || "")).trim() : "";
+    var btnTxt = btn ? ((btn.textContent || "") + " " + (btn.value || "")).trim() : "";
 
     if (btn && btn.id === "toggleAdminBtn") {
       setTimeout(function() {
-        adminDrawerOpen = !adminDrawerOpen;
-        syncCardVisibilityInPlace();
-      }, 60);
+        adminIsOpen = checkIfAdminPanelIsVisible();
+        if (!adminIsOpen) {
+          var card = getSyncCardContainer();
+          adminIsOpen = card ? (card.style.display === "none" ? true : false) : false;
+        }
+        applySyncCardVisibility();
+      }, 70);
+      return;
     }
 
-    if (/دخول|تسجيل|login|enter|sign\s*in/i.test(btnText)) {
-      setTimeout(function() {
-        var pwd = document.querySelector("input[type='password']");
-        var loginVisible = false;
-        if (pwd) {
-          var st = window.getComputedStyle(pwd);
-          var r = pwd.getBoundingClientRect();
-          loginVisible = (st.display !== "none" && r.width > 0 && r.height > 0);
-        }
-        if (!loginVisible || (document.body.innerText || "").indexOf("تسجيل الدخول للسجل") === -1) {
-          showGreenSuccessBanner(nameBeforeClick);
-        }
-        syncCardVisibilityInPlace();
-      }, 140);
-    } else {
-      setTimeout(syncCardVisibilityInPlace, 80);
-      setTimeout(syncCardVisibilityInPlace, 260);
+    if (/دخول|تسجيل|login|enter|sign\s*in/i.test(btnTxt)) {
+      var pwd = document.querySelector("input[type='password']");
+      if (pwd && pwd.value && pwd.value.trim().length > 0) {
+        toastShownForCurrentLogin = false;
+        setTimeout(function() {
+          if (!toastShownForCurrentLogin) {
+            toastShownForCurrentLogin = true;
+            displayGreenToast(nameAtClick);
+          }
+          applySyncCardVisibility();
+        }, 180);
+      }
     }
+
+    setTimeout(applySyncCardVisibility, 100);
+    setTimeout(applySyncCardVisibility, 300);
   }, true);
 })();
 </script>
