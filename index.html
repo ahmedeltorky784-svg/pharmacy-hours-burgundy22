@@ -1808,5 +1808,54 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+
+<style id="removeNotesColumnCSS">
+  th, td, input, textarea {
+    font-family: inherit;
+  }
+</style>
+<script id="removeNotesColumnJS">
+(function() {
+  function hideNotesCol() {
+    document.querySelectorAll("table").forEach(table => {
+      const headers = Array.from(table.querySelectorAll("thead th, tr:first-child th, tr:first-child td"));
+      let noteIdx = -1;
+      headers.forEach((cell, idx) => {
+        if ((cell.textContent || "").includes("ملاحظات")) {
+          noteIdx = idx;
+          cell.style.display = "none";
+        }
+      });
+      if (noteIdx === -1) {
+        const firstBodyRow = table.querySelector("tbody tr");
+        if (firstBodyRow) {
+          Array.from(firstBodyRow.children).forEach((c, idx) => {
+            if (c.querySelector('input[placeholder*="ملاحظة"], textarea[placeholder*="ملاحظة"]')) {
+              noteIdx = idx;
+            }
+          });
+        }
+      }
+      if (noteIdx !== -1) {
+        table.querySelectorAll("tr").forEach(tr => {
+          const cells = tr.children;
+          if (cells && cells[noteIdx]) {
+            cells[noteIdx].style.display = "none";
+          }
+        });
+      }
+    });
+    document.querySelectorAll('input[placeholder*="ملاحظة"], textarea[placeholder*="ملاحظة"]').forEach(el => {
+      const td = el.closest("td, th");
+      if (td) td.style.display = "none";
+      else el.style.display = "none";
+    });
+  }
+  hideNotesCol();
+  const obs = new MutationObserver(hideNotesCol);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
