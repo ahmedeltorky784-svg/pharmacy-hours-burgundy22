@@ -1858,43 +1858,70 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+
+
+
+<style id="forceHideExtraAdminBoxCSS">
+  #phExtraAdminBox.ph-force-hidden {
+    display: none !important;
+  }
+  #phExtraAdminBox.ph-force-shown {
+    display: block !important;
+  }
+</style>
 <script id="showExtraBoxOnlyInAdminJS">
 (function() {
-  const box = document.getElementById("phExtraAdminBox");
-  if (!box) return;
+  function getBox() {
+    return document.getElementById("phExtraAdminBox");
+  }
 
-  function isAdminActive() {
-    // التحقق من وجود عناصر لوحة الأدمن الظاهرة أو تفعيل وضع الأدمن
+  function hasVisibleAdminSection() {
     const fullPanel = document.getElementById("phFullAdminPanel");
-    if (fullPanel && window.getComputedStyle(fullPanel).display !== "none") return true;
-
-    const candidates = Array.from(document.querySelectorAll("div, section, aside, form"));
-    return candidates.some(el => {
-      if (el === box || el.contains(box) || box.contains(el)) return false;
-      const txt = (el.textContent || "");
-      const hasAdminHeading = txt.includes("تحكم الأدمن الكامل") || txt.includes("لوحة تحكم الأدمن");
-      if (!hasAdminHeading) return false;
-      const rect = el.getBoundingClientRect();
+    if (fullPanel && window.getComputedStyle(fullPanel).display !== "none") {
+      return true;
+    }
+    const nodes = Array.from(document.querySelectorAll("div, section, aside, form, h1, h2, h3, h4"));
+    return nodes.some(el => {
+      const box = getBox();
+      if (!box || el === box || box.contains(el)) return false;
+      const t = (el.textContent || "");
+      if (!t.includes("تحكم الأدمن الكامل") && !t.includes("إخفاء اللوحة")) return false;
       const st = window.getComputedStyle(el);
-      return st.display !== "none" && st.visibility !== "hidden" && rect.height > 80;
+      const r = el.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && r.height > 20;
     });
   }
 
-  function syncVisibility() {
-    const active = isAdminActive();
-    box.style.display = active ? "block" : "none";
+  function applyState() {
+    const box = getBox();
+    if (!box) return;
+    const show = hasVisibleAdminSection();
+    box.classList.toggle("ph-force-shown", show);
+    box.classList.toggle("ph-force-hidden", !show);
+    box.style.setProperty("display", show ? "block" : "none", "important");
   }
 
-  // إخفاء افتراضي في البداية حتى يتم فتح لوحة الأدمن
-  box.style.display = "none";
-  syncVisibility();
-
-  document.addEventListener("click", () => {
-    setTimeout(syncVisibility, 50);
-    setTimeout(syncVisibility, 250);
+  applyState();
+  window.addEventListener("DOMContentLoaded", applyState);
+  window.addEventListener("load", () => {
+    applyState();
+    setTimeout(applyState, 300);
+    setTimeout(applyState, 1000);
   });
 
-  const mo = new MutationObserver(syncVisibility);
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button, a, [role='button']");
+    if (btn) {
+      const txt = (btn.textContent || "").trim();
+      if (txt.includes("لوحة الأدمن") || txt.includes("إخفاء اللوحة") || txt.includes("إغلاق")) {
+        setTimeout(applyState, 60);
+        setTimeout(applyState, 250);
+      }
+    }
+    setTimeout(applyState, 120);
+  });
+
+  const mo = new MutationObserver(applyState);
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
 })();
 </script>
